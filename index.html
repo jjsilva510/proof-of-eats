@@ -1158,6 +1158,18 @@
         .back-btn:hover {
             background: #fff5f5;
         }
+        .demo-chip {
+            display: inline-block;
+            background: #eceff1;
+            color: #78909c;
+            font-weight: 700;
+            border-radius: 999px;
+            padding: 1px 7px;
+            font-size: 10px;
+            letter-spacing: 0.5px;
+            vertical-align: middle;
+            margin-left: 4px;
+        }
         .btc-badge {
             display: inline-block;
             background: #ff9900;
@@ -1246,7 +1258,7 @@
         }
     </style>
     <!-- Nostr Tools for fetching profile data -->
-    <script src="https://cdn.jsdelivr.net/npm/nostr-tools@2.1.0/lib/nostr.bundle.js"></script>
+    <script src="vendor/nostr.bundle.js"></script>
 </head>
 <body>
     <!-- Header -->
@@ -1519,6 +1531,7 @@
                 <div class="modal-title">✏️ Edit profile</div>
                 <button class="close-btn" onclick="hideProfileModal()">&times;</button>
             </div>
+            <div id="profileSetupNudge" style="display:none;background:#fff7e6;border:1px solid #ffd591;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.45;">👋 One more step: a new Nostr key is <b>anonymous</b> until you publish a profile. Set a display name + picture so your reviews show up with a real identity.</div>
             <p style="font-size:12px;color:var(--text-light);margin:0 0 14px;">Published as a kind-0 event to your relays — other Nostr apps will see this.</p>
             <div class="form-group">
                 <label class="form-label">Display name</label>
@@ -1549,7 +1562,7 @@
             <div class="modal-header">
                 <div class="modal-title">🔑 Save your new key</div>
             </div>
-            <p style="font-size:13px;margin:0 0 10px;line-height:1.5;">This is your Proof of Eats identity. Copy the private key below and store it somewhere safe — your password manager or OS keychain. It is <b>only stored in this browser</b>; if you lose it, the identity can't be recovered.</p>
+            <p style="font-size:13px;margin:0 0 10px;line-height:1.5;">This is your GrubSeal identity. Copy the private key below and store it somewhere safe — your password manager or OS keychain. It is <b>only stored in this browser</b>; if you lose it, the identity can't be recovered.</p>
             <div class="key-box" id="backupKey">…</div>
             <div class="btn-row">
                 <button class="login-btn" onclick="copyNewSecret()" style="flex:1;">Copy private key</button>
@@ -1945,14 +1958,18 @@
         document.addEventListener('DOMContentLoaded', () => {
             syncStickySearch();
             window.addEventListener('resize', syncStickySearch);
-            restaurants = [...demoRestaurants];
-            reviews = [...demoReviews];
+            restaurants = demoRestaurants.map(r => ({ ...r, demo: true }));
+            reviews = demoReviews.map(r => ({ ...r, demo: true }));
             renderRestaurants();
             renderReviews();
             populateRestaurantSelect();
             initAuth();
-            // Fold in real reviews from the relays (non-blocking; demo data stays until events arrive).
-            refreshLiveReviews(document.getElementById('relaySyncStatus'));
+            // Fold in real data from relays (non-blocking; demo data stays until
+            // events arrive). Venues first so live reviews can attach to registry spots.
+            (async () => {
+                await refreshLiveVenues();
+                refreshLiveReviews(document.getElementById('relaySyncStatus'));
+            })();
         });
 
         // Navigation
@@ -2069,7 +2086,7 @@
                     <button class="detail-hero-back" onclick="goBackFromRestaurant()">← Back</button>
                     <img src="${r.photo || ''}" alt="${r.name}" onerror="this.onerror=null;this.src='${noPhoto}'">
                     <div class="detail-hero-info">
-                        <div class="detail-name">${r.name}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                        <div class="detail-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="detail-loc">📍 ${r.neighborhood || ''}${r.city ? ', ' + r.city : ''}</div>
                     </div>
                 </div>
@@ -2112,7 +2129,7 @@
                 <div class="restaurant-card" onclick="openRestaurant('${r.id}')">
                     <img class="restaurant-photo" src="${r.photo}" alt="${r.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22><rect fill=%22%23eee%22 width=%22400%22 height=%22180%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2224%22>No Photo</text></svg>'">
                     <div class="restaurant-info">
-                        <div class="restaurant-name">${r.name}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                        <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="price-row">📍 ${r.neighborhood}, ${r.city}</div>
                         <div class="scores-row">
                             <div class="score-item">
@@ -2165,7 +2182,7 @@
                         <div class="review-header">
                             <div class="reviewer-info">
                                 <div class="reviewer-avatar">${initials}</div>
-                                <div class="reviewer-name">${r.user}</div>
+                                <div class="reviewer-name">${r.user}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}</div>
                             </div>
                             <div class="review-scores">
                                 <span>TASTE ${r.taste.toFixed(1)}</span>
@@ -2196,7 +2213,11 @@
         }
 
         function populateRestaurantSelect() {
+            // Rebuild from the placeholder — safe to call after any registry merge.
             const select = document.getElementById('reviewRestaurant');
+            const placeholder = select.options.length && select.options[0].value === '' ? select.options[0] : null;
+            select.innerHTML = '';
+            if (placeholder) select.appendChild(placeholder);
             restaurants.forEach(r => {
                 const option = document.createElement('option');
                 option.value = r.id;
@@ -2425,7 +2446,7 @@
                 container.innerHTML = results.map(r => `
                     <div class="restaurant-card" onclick="openRestaurant('${r.id}')">
                         <div class="restaurant-info">
-                            <div class="restaurant-name">${r.name}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                            <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                             <div class="price-row">📍 ${r.neighborhood}, ${r.city}</div>
                             <div class="price-row">${r.priceRange} | ${r.cuisine.join(', ')}</div>
                             <div class="scores-row">
@@ -2585,7 +2606,7 @@
                         <div class="restaurant-card" onclick="openRestaurant('${r.id}')">
                             <img class="restaurant-photo" src="${r.photo}" alt="${r.name}" style="height: 120px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 120%22><rect fill=%22%23eee%22 width=%22400%22 height=%22120%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2218%22>No Photo</text></svg>'">
                             <div class="restaurant-info">
-                                <div class="restaurant-name">${r.name}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                                <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                                 <div class="price-row">📍 ${r.neighborhood}, ${r.city}</div>
                                 <div class="price-row">${r.priceRange} | ${r.cuisine.join(', ')}</div>
                             </div>
@@ -2605,7 +2626,7 @@
         }
 
         // Add Restaurant
-        function addRestaurant() {
+        async function addRestaurant() {
             if (!nostrPublicKey) {
                 alert('Please connect your Nostr wallet first');
                 return;
@@ -2675,7 +2696,18 @@
             document.getElementById('addRestaurantWebsite').value = '';
             document.getElementById('addRestaurantAcceptsBtc').checked = false;
 
-            alert('Restaurant added successfully!');
+            // Publish the d-tagged registry event (plan 1.1) so this venue lives on
+            // the relays — the same id other reviews reference via their a-tag.
+            let pubMsg;
+            try {
+                const okCount = await publishVenueRegistry(newRestaurant);
+                pubMsg = okCount > 0
+                    ? `Restaurant added — registry published to ${okCount} relay${okCount === 1 ? '' : 's'} ✓`
+                    : 'Restaurant added locally — relays unreachable (check Settings → Relays).';
+            } catch (e) {
+                pubMsg = 'Restaurant added locally — could not publish: ' + e.message;
+            }
+            alert(pubMsg);
         }
 
         // Nostr Integration
@@ -2755,8 +2787,9 @@
             if (typeof renderSettings === 'function') renderSettings();
         }
 
-        function openProfileModal() {
+        function openProfileModal(showNudge) {
             if (!nostrPublicKey) { alert('Connect or create an identity first.'); return; }
+            document.getElementById('profileSetupNudge').style.display = showNudge ? 'block' : 'none';
             document.getElementById('profileNameInput').value = userProfile?.name || '';
             document.getElementById('profilePictureInput').value = userProfile?.picture || '';
             document.getElementById('profileAboutInput').value = userProfile?.about || '';
@@ -3022,6 +3055,125 @@
             }
         }
 
+        // ===== Venue REGISTRY (kind 30023, NIP-33-style parameterized replaceable) =====
+        // Add-Restaurant publishes a d-tagged venue event; the venue reference embedded
+        // in kind-1985 review a-tags (30023:<pubkey>:<id>) now resolves to a real event.
+        const VENUE_KIND = 30023;
+        const _venueKeys = new Map(); // "pubkey|d-tag" -> created_at of newest accepted event
+
+        function venueEventTemplate(rest) {
+            const tags = [
+                ['d', rest.id],
+                ['title', rest.name],
+                ['t', rest.category || 'food']
+            ];
+            (rest.cuisine || []).forEach(c => tags.push(['t', c]));
+            if (rest.photo) tags.push(['image', rest.photo]);
+            if (rest.website && rest.website !== '#') tags.push(['web', rest.website]);
+            const loc = [rest.address, rest.neighborhood, rest.city].filter(Boolean).join(', ');
+            if (loc) tags.push(['location', loc]);
+            const record = {
+                name: rest.name, neighborhood: rest.neighborhood || '', city: rest.city || '',
+                location: rest.location || '', address: rest.address || '',
+                cuisine: rest.cuisine || [], category: rest.category || 'food',
+                priceRange: rest.priceRange || '$$', photo: rest.photo || '',
+                description: rest.description || '', website: rest.website || '#',
+                acceptsBtc: !!rest.acceptsBtc
+            };
+            return { kind: VENUE_KIND, created_at: Math.floor(Date.now() / 1000), tags, content: JSON.stringify(record) };
+        }
+
+        async function publishVenueRegistry(rest) {
+            const signed = await signWithActiveIdentity(venueEventTemplate(rest));
+            const results = await publishToRelays(signed, configuredRelays);
+            return results.filter(r => r.ok).length;
+        }
+
+        function decodeVenueEvent(ev) {
+            // Map a stored kind-30023 registry event back onto the app's restaurant shape.
+            try {
+                if (ev.kind !== VENUE_KIND) return null;
+                const dTag = (ev.tags || []).find(t => t[0] === 'd');
+                if (!dTag || !dTag[1]) return null;
+                const data = JSON.parse(ev.content);
+                if (!data.name || !data.city) return null;
+                return {
+                    id: dTag[1],
+                    authorPubkey: ev.pubkey,
+                    name: data.name,
+                    neighborhood: data.neighborhood || '',
+                    city: data.city || '',
+                    location: data.location || [data.city, data.neighborhood].filter(Boolean).join(', '),
+                    address: data.address || '',
+                    cuisine: Array.isArray(data.cuisine) ? data.cuisine : [],
+                    category: data.category || 'food',
+                    priceRange: data.priceRange || '$$',
+                    photo: data.photo || '',
+                    description: data.description || '',
+                    website: data.website || '#',
+                    acceptsBtc: !!data.acceptsBtc,
+                    avgTaste: 0, avgEnviron: 0, avgService: 0, avgPrice: 0,
+                    checkins: 0, totalRating: 0,
+                    registry: true
+                };
+            } catch (e) { return null; }
+        }
+
+        async function fetchVenuesFromRelays(opts = {}) {
+            const filters = { kinds: [VENUE_KIND], limit: opts.limit || 200 };
+            if (opts.authors && opts.authors.length) filters.authors = opts.authors;
+            const results = await queryRelays(configuredRelays, filters);
+            // NIP-33 replaceable semantics: newest event wins per author + d-tag.
+            const latest = new Map();
+            for (const ev of results.flat()) {
+                const v = decodeVenueEvent(ev);
+                if (!v) continue;
+                const key = ev.pubkey + '|' + v.id;
+                const cur = latest.get(key);
+                if (!cur || (ev.created_at || 0) > (cur.created_at || 0)) latest.set(key, { venue: v, at: ev.created_at || 0 });
+            }
+            const out = [];
+            for (const [key, entry] of latest) {
+                const seenAt = _venueKeys.get(key);
+                if (seenAt !== undefined && entry.at <= seenAt) continue; // unchanged or older
+                _venueKeys.set(key, entry.at);
+                out.push(entry.venue);
+            }
+            return out;
+        }
+
+        function mergeLiveVenues(venues) {
+            if (!venues.length) return 0;
+            let added = 0;
+            for (const v of venues) {
+                const existing = restaurants.find(r => r.id === v.id);
+                if (existing) {
+                    Object.assign(existing, v); // registry update keeps computed scores
+                } else {
+                    restaurants.push(v);
+                    added++;
+                }
+                if (v.authorPubkey && v.authorPubkey === nostrPublicKey && !userAddedRestaurantIds.includes(v.id)) {
+                    userAddedRestaurantIds.push(v.id);
+                }
+            }
+            populateRestaurantSelect();
+            renderRestaurants();
+            return added;
+        }
+
+        async function refreshLiveVenues() {
+            try {
+                const live = await fetchVenuesFromRelays();
+                const n = mergeLiveVenues(live);
+                if (n) console.log(`Registry: +${n} venue${n === 1 ? '' : 's'} from relays`);
+                return n;
+            } catch (e) {
+                console.warn('venue registry read failed:', e);
+                return 0;
+            }
+        }
+
         // Best-effort broadcast to relays over raw WebSocket (NIP-01)
         async function publishToRelays(event, relays) {
             const results = await Promise.all(relays.map(relay => new Promise(resolve => {
@@ -3102,8 +3254,14 @@
             document.getElementById('backupModal').classList.add('active');
         }
         function hideBackup() {
+            const justCreatedKey = !!pendingBackupSecret;
             document.getElementById('backupModal').classList.remove('active');
             pendingBackupSecret = null;
+            // First-run profile setup (plan 1.3): a brand-new key is born invisible
+            // (Lessons §9) — take the user straight into the profile editor.
+            if (justCreatedKey && authMode === 'embedded' && !(userProfile && userProfile.name && userProfile.picture)) {
+                setTimeout(() => openProfileModal(true), 150);
+            }
         }
         function copyNewSecret() {
             if (!pendingBackupSecret) return;
