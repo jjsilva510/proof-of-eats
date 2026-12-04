@@ -65,9 +65,15 @@ Current sources (`VENUE_IMPORT_SOURCES` in `index.html`):
 - **Nostr Bites** (`nostr-bites.shakespeare.wtf`, pk `a8d1560d…`): kind `30402`, `["t","nostr-bites"]`,
   `["d",…]` id, `title`/`city`/`address`/`location`/`region`/`category`/`image`/`website`/`summary`/
   `status active`. Imported ids are namespaced `nb-<d-tag>` (NIP-33 newest-wins per author+`d`).
+  Each source declares `section: 'food' | 'experience'` — experience imports render in the
+  Discover page's **✨ Experiences & more** section instead of the main food grid.
+- **Mapping Bitcoin — deferred, not wired**: reviews are kind `38381` (`d`/`i` = `osm:node/…`, `rating` 1–5,
+  `g` ladder, `image`), but venue names/cities live only in their no-CORS backend; relay content is
+  currently one author's test data. Revisit when they (or another app) publish named venue events
+  or an API with CORS.
 
 Guards: provenance `t` tag must match the source, `status` (when present) must be `active`,
-`title`+`city` required. To import another app, add one `{tag,label,idPrefix}` entry.
+`title`+`city` required. To import another app, add one `{tag,label,idPrefix,section}` entry.
 
 ## Tech Stack
 
