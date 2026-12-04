@@ -4,7 +4,7 @@
 
 grubseal.com {
 	tls {
-		dns cloudflare CLOUDFLARE_TOKEN_PLACEHOLDER
+		dns cloudflare __CF_TOKEN__
 	}
 	root * /var/www/grubseal
 	encode gzip

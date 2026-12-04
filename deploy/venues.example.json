@@ -1,0 +1,27 @@
+[
+  {
+    "_comment": "GrubSeal venue seed template (plan 1.2). Copy to venues.json, fill ~10 real NYC spots, run: GRUBSEAL_NSEC=nsec1... node deploy/seed.js deploy/venues.json (dry-run first WITHOUT --publish). id: omit for auto stable slug; d-tag/id must be stable so re-runs REPLACE, never duplicate.",
+    "name": "Joe's Pizza",
+    "neighborhood": "Greenwich Village",
+    "city": "New York",
+    "address": "7 Carmine St",
+    "cuisine": ["Pizza", "Italian"],
+    "category": "food",
+    "priceRange": "$",
+    "photo": "https://...",
+    "website": "https://joespizzanyc.com",
+    "acceptsBtc": false,
+    "description": "Classic $1-adjacent slice, open late."
+  },
+  {
+    "name": "Vanessa's Dumpling House",
+    "neighborhood": "Lower East Side",
+    "city": "New York",
+    "address": "118 Orchard St",
+    "cuisine": ["Chinese", "Dumplings"],
+    "category": "food",
+    "priceRange": "$$",
+    "acceptsBtc": true,
+    "description": "Chili crunch oil noodle dropdown."
+  }
+]

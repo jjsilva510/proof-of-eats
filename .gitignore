@@ -23,3 +23,6 @@ TOOLS.md
 USER.md
 openclaw-workspace-state.json
 memory/
+
+# Local seed data (venue list stays local until the owner commits it)
+deploy/venues.json

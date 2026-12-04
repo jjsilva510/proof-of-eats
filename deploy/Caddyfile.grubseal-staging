@@ -1,0 +1,16 @@
+# GrubSeal — interim beta host on the silvafamily.space subdomain (app only).
+# NIP-05 + handle redirects intentionally live here; they belong to grubseal.com later.
+# __CF_TOKEN__ is replaced at deploy time from /etc/caddy/cloudflare-token.txt ON THE BOX
+# (deploy.sh does this) — a real token must NEVER be committed to this repo.
+
+grubseal.silvafamily.space {
+	tls {
+		dns cloudflare __CF_TOKEN__
+	}
+	root * /var/www/grubseal
+	encode gzip
+	header / Cache-Control "no-cache"
+	handle {
+		file_server
+	}
+}
