@@ -2100,7 +2100,7 @@
                     <img src="${r.photo || ''}" alt="${r.name}" onerror="this.onerror=null;this.src='${noPhoto}'">
                     <div class="detail-hero-info">
                         <div class="detail-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
-                        <div class="detail-loc">📍 ${r.neighborhood || ''}${r.city ? ', ' + r.city : ''}</div>
+                        <div class="detail-loc">📍 ${[r.neighborhood, r.city].filter(Boolean).join(', ')}</div>
                     </div>
                 </div>
 
@@ -2143,7 +2143,7 @@
                     <img class="restaurant-photo" src="${r.photo}" alt="${r.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22><rect fill=%22%23eee%22 width=%22400%22 height=%22180%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2224%22>No Photo</text></svg>'">
                     <div class="restaurant-info">
                         <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
-                        <div class="price-row">📍 ${r.neighborhood}, ${r.city}</div>
+                        <div class="price-row">📍 ${[r.neighborhood, r.city].filter(Boolean).join(', ')}</div>
                         <div class="scores-row">
                             <div class="score-item">
                                 <span class="score-label">TASTE</span>
@@ -2460,7 +2460,7 @@
                     <div class="restaurant-card" onclick="openRestaurant('${r.id}')">
                         <div class="restaurant-info">
                             <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
-                            <div class="price-row">📍 ${r.neighborhood}, ${r.city}</div>
+                            <div class="price-row">📍 ${[r.neighborhood, r.city].filter(Boolean).join(', ')}</div>
                             <div class="price-row">${r.priceRange} | ${r.cuisine.join(', ')}</div>
                             <div class="scores-row">
                                 <span class="score-value">TASTE ${r.avgTaste.toFixed(1)}</span>
@@ -2620,7 +2620,7 @@
                             <img class="restaurant-photo" src="${r.photo}" alt="${r.name}" style="height: 120px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 120%22><rect fill=%22%23eee%22 width=%22400%22 height=%22120%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2218%22>No Photo</text></svg>'">
                             <div class="restaurant-info">
                                 <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
-                                <div class="price-row">📍 ${r.neighborhood}, ${r.city}</div>
+                                <div class="price-row">📍 ${[r.neighborhood, r.city].filter(Boolean).join(', ')}</div>
                                 <div class="price-row">${r.priceRange} | ${r.cuisine.join(', ')}</div>
                             </div>
                         </div>

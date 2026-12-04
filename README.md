@@ -55,6 +55,20 @@ One event per venue per author; the newest event for the same `d` tag wins (edit
 
 > These formats are homemade and stable through beta validation; a public NIP will be written only after real users prove the model. (The `com.proofofeat.*` class strings are protocol identifiers baked into published events — renaming them is a format decision, not a copy fix.)
 
+### Venue import — kind `30402` (READ-ONLY interop, nothing stored by us)
+
+Other Nostr food apps publish venue listings on the same public relays. At startup the browser
+REQs them and merges them into the feed as venues (green `via <App>` chip) — no data is copied
+to the GrubSeal server; the source of truth stays on the relays.
+
+Current sources (`VENUE_IMPORT_SOURCES` in `index.html`):
+- **Nostr Bites** (`nostr-bites.shakespeare.wtf`, pk `a8d1560d…`): kind `30402`, `["t","nostr-bites"]`,
+  `["d",…]` id, `title`/`city`/`address`/`location`/`region`/`category`/`image`/`website`/`summary`/
+  `status active`. Imported ids are namespaced `nb-<d-tag>` (NIP-33 newest-wins per author+`d`).
+
+Guards: provenance `t` tag must match the source, `status` (when present) must be `active`,
+`title`+`city` required. To import another app, add one `{tag,label,idPrefix}` entry.
+
 ## Tech Stack
 
 - Static single-page vanilla HTML/CSS/JS — no build step, no backend
