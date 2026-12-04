@@ -1170,6 +1170,18 @@
             vertical-align: middle;
             margin-left: 4px;
         }
+        .source-chip {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: 700;
+            border-radius: 999px;
+            padding: 1px 7px;
+            font-size: 10px;
+            letter-spacing: 0.5px;
+            vertical-align: middle;
+            margin-left: 4px;
+        }
         .btc-badge {
             display: inline-block;
             background: #ff9900;
@@ -1968,6 +1980,7 @@
             // events arrive). Venues first so live reviews can attach to registry spots.
             (async () => {
                 await refreshLiveVenues();
+                await refreshImportedVenues();
                 refreshLiveReviews(document.getElementById('relaySyncStatus'));
             })();
         });
@@ -2086,7 +2099,7 @@
                     <button class="detail-hero-back" onclick="goBackFromRestaurant()">← Back</button>
                     <img src="${r.photo || ''}" alt="${r.name}" onerror="this.onerror=null;this.src='${noPhoto}'">
                     <div class="detail-hero-info">
-                        <div class="detail-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                        <div class="detail-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="detail-loc">📍 ${r.neighborhood || ''}${r.city ? ', ' + r.city : ''}</div>
                     </div>
                 </div>
@@ -2129,7 +2142,7 @@
                 <div class="restaurant-card" onclick="openRestaurant('${r.id}')">
                     <img class="restaurant-photo" src="${r.photo}" alt="${r.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22><rect fill=%22%23eee%22 width=%22400%22 height=%22180%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2224%22>No Photo</text></svg>'">
                     <div class="restaurant-info">
-                        <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                        <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="price-row">📍 ${r.neighborhood}, ${r.city}</div>
                         <div class="scores-row">
                             <div class="score-item">
@@ -2446,7 +2459,7 @@
                 container.innerHTML = results.map(r => `
                     <div class="restaurant-card" onclick="openRestaurant('${r.id}')">
                         <div class="restaurant-info">
-                            <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                            <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                             <div class="price-row">📍 ${r.neighborhood}, ${r.city}</div>
                             <div class="price-row">${r.priceRange} | ${r.cuisine.join(', ')}</div>
                             <div class="scores-row">
@@ -2606,7 +2619,7 @@
                         <div class="restaurant-card" onclick="openRestaurant('${r.id}')">
                             <img class="restaurant-photo" src="${r.photo}" alt="${r.name}" style="height: 120px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 120%22><rect fill=%22%23eee%22 width=%22400%22 height=%22120%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2218%22>No Photo</text></svg>'">
                             <div class="restaurant-info">
-                                <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                                <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                                 <div class="price-row">📍 ${r.neighborhood}, ${r.city}</div>
                                 <div class="price-row">${r.priceRange} | ${r.cuisine.join(', ')}</div>
                             </div>
@@ -3170,6 +3183,94 @@
                 return n;
             } catch (e) {
                 console.warn('venue registry read failed:', e);
+                return 0;
+            }
+        }
+
+        // ===== CROSS-APP VENUE IMPORT (interop) =====
+        // Other Nostr food apps publish venue listings on the SAME public relays
+        // (Nostr Bites: kind 30402 classified events, hashtag-tagged `nostr-bites`).
+        // We never copy their data to our server — the browser pulls their events
+        // live at startup, exactly like the kind-30023 registry sync. Adding an
+        // app to import from is one array entry here.
+        const IMPORTED_VENUE_KIND = 30402; // NIP-99: addressable → newest wins per author+d
+        const VENUE_IMPORT_SOURCES = [
+            { tag: 'nostr-bites', label: 'Nostr Bites', idPrefix: 'nb-' }
+        ];
+        const _importedVenueKeys = new Map(); // "pubkey|d-tag|source" -> created_at of newest accepted event
+
+        function decodeImportedVenueEvent(ev, source) {
+            // Map an external app's kind-30402 listing onto GrubSeal's venue shape.
+            try {
+                if (ev.kind !== IMPORTED_VENUE_KIND) return null;
+                const tags = ev.tags || [];
+                const val = (name) => (tags.find(t => t[0] === name) || [])[1] || '';
+                const d = val('d');
+                if (!d) return null;
+                if (!tags.some(t => t[0] === 't' && t[1] === source.tag)) return null; // provenance check
+                const status = val('status');
+                if (status && status !== 'active') return null;
+                const name = val('title');
+                const city = val('city');
+                if (!name || !city) return null;
+                const reserved = new Set([source.tag, 'restaurant', 'cafe', 'food', val('category')]);
+                return {
+                    id: source.idPrefix + d,
+                    authorPubkey: ev.pubkey,
+                    name: name,
+                    neighborhood: val('region'),
+                    city: city,
+                    location: val('location') || [city, val('country')].filter(Boolean).join(', '),
+                    address: val('address'),
+                    cuisine: [...new Set(tags.filter(t => t[0] === 't' && !reserved.has(t[1])).map(t => t[1]))],
+                    category: val('category') || 'food',
+                    priceRange: '$$',
+                    photo: val('image'),
+                    description: val('summary'),
+                    website: val('website') || '#',
+                    acceptsBtc: false,
+                    avgTaste: 0, avgEnviron: 0, avgService: 0, avgPrice: 0,
+                    checkins: 0, totalRating: 0,
+                    imported: source.label
+                };
+            } catch (e) { return null; }
+        }
+
+        async function fetchImportedVenues() {
+            const out = [];
+            for (const source of VENUE_IMPORT_SOURCES) {
+                try {
+                    const results = await queryRelays(configuredRelays, { kinds: [IMPORTED_VENUE_KIND], '#t': [source.tag], limit: 200 });
+                    const latest = new Map(); // "pubkey|d" -> event (newest wins, NIP-33 semantics)
+                    for (const ev of results.flat()) {
+                        const d = (ev.tags || []).find(t => t[0] === 'd');
+                        if (!d || !d[1]) continue;
+                        const key = ev.pubkey + '|' + d[1];
+                        const cur = latest.get(key);
+                        if (!cur || (ev.created_at || 0) > (cur.created_at || 0)) latest.set(key, ev);
+                    }
+                    for (const [key, ev] of latest) {
+                        const mapKey = key + '@' + source.tag;
+                        const seenAt = _importedVenueKeys.get(mapKey);
+                        if (seenAt !== undefined && (ev.created_at || 0) <= seenAt) continue; // unchanged or older
+                        const venue = decodeImportedVenueEvent(ev, source);
+                        if (!venue) continue;
+                        _importedVenueKeys.set(mapKey, ev.created_at || 0);
+                        out.push(venue);
+                    }
+                } catch (e) { console.warn('venue import failed for ' + source.label + ':', e); }
+            }
+            return out;
+        }
+
+        async function refreshImportedVenues() {
+            try {
+                const imported = await fetchImportedVenues();
+                const n = mergeLiveVenues(imported);
+                if (n) console.log(`Imported: +${n} venue${n === 1 ? '' : 's'} from other Nostr apps (live from relays)`);
+                return n;
+            } catch (e) {
+                console.warn('venue import read failed:', e);
                 return 0;
             }
         }
