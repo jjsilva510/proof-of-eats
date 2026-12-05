@@ -1693,7 +1693,10 @@
                 <div class="sub">How the app signs your check-ins &amp; reviews.</div>
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
                     <span id="settingsIdentityName" style="font-weight:600;">Not signed in</span>
-                    <span class="badge" id="settingsMode">—</span>
+                    <span style="display:flex;align-items:center;gap:8px;">
+                        <span class="badge" id="settingsMode">—</span>
+                        <button class="btn-secondary" id="settingsConnectBtn" onclick="connectAlbySmart()" style="display:none;padding:6px 12px;font-size:12px;">Connect Alby</button>
+                    </span>
                 </div>
                 <div style="margin-top:10px;font-size:12px;color:var(--text-light);">Public key (share this):</div>
                 <div class="key-box" id="settingsNpub">—</div>
@@ -3558,6 +3561,26 @@
                     if (p && !userProfile) { userProfile = p; persistAuth(); updateProfile(); }
                 }).catch(() => {});
             }
+
+            if (!authMode && !nostrPublicKey && !window.nostr) {
+                // Extension may still be injecting — connect when it shows up
+                // (same flow a manual refresh triggers, including Alby's prompt).
+                waitForNostrExtension(6000).then(found => {
+                    if (!found || authMode || nostrPublicKey) return;
+                    window.nostr.getPublicKey().then(pk => {
+                        if (!pk || authMode || nostrPublicKey) return;
+                        try { sessionStorage.removeItem('gs_ext_reload'); } catch (e) { }
+                        nostrPublicKey = pk;
+                        authMode = 'extension';
+                        persistAuth();
+                        updateProfile();
+                        updateReviewLoginStatus();
+                        if (typeof renderSettings === 'function') renderSettings();
+                        toast('Alby detected \u2014 connected \u2713');
+                        fetchProfile(pk).then(p => { if (p) { userProfile = p; persistAuth(); updateProfile(); } }).catch(() => {});
+                    }).catch(() => { /* user declined the prompt */ });
+                });
+            }
         }
 
         async function refreshProfile() {
@@ -3613,6 +3636,41 @@
             } catch (e) {
                 toast('Failed to save profile: ' + e.message);
             }
+        }
+
+        // NIP-07 extensions inject window.nostr ASYNCHRONOUSLY — on a cold load
+        // the app can win the race and wrongly conclude "no extension" (Jeffrey's
+        // Dec 5 localhost report: refresh made Alby prompt). Poll for the late
+        // injection instead of trusting a single check.
+        function waitForNostrExtension(ms) {
+            return new Promise(resolve => {
+                if (window.nostr) { resolve(true); return; }
+                const t0 = Date.now();
+                const iv = setInterval(() => {
+                    if (window.nostr) { clearInterval(iv); resolve(true); }
+                    else if (Date.now() - t0 > ms) { clearInterval(iv); resolve(!!window.nostr); }
+                }, 250);
+            });
+        }
+
+        // The "Not signed in" button flow: connect if the extension is here, wait
+        // briefly if it's still waking up, and as a last resort do exactly what
+        // fixed it manually — reload ONCE (sessionStorage guard prevents loops).
+        async function connectAlbySmart() {
+            if (nostrPublicKey && authMode === 'extension') { toast('Already connected via Alby \u2713'); return; }
+            if (window.nostr) { await connectNostr(); return; }
+            toast('Looking for Alby\u2026');
+            const found = await waitForNostrExtension(2500);
+            if (found) { await connectNostr(); return; }
+            let reloaded = false;
+            try { reloaded = sessionStorage.getItem('gs_ext_reload') === '1'; } catch (e) { }
+            if (reloaded) {
+                try { sessionStorage.removeItem('gs_ext_reload'); } catch (e) { }
+                toast('Alby not detected after reload \u2014 is the extension installed and enabled for this site?', 'error');
+                return;
+            }
+            try { sessionStorage.setItem('gs_ext_reload', '1'); } catch (e) { }
+            location.reload();
         }
 
         async function connectNostr() {
@@ -4184,6 +4242,11 @@
             if (!el('settingsIdentityName')) return;
             if (nostrPublicKey) {
                 el('settingsIdentityName').textContent = userProfile?.name || 'User ' + nostrPublicKey.slice(0, 8);
+                el('settingsIdentityName').onclick = null;
+                el('settingsIdentityName').style.cursor = '';
+                el('settingsIdentityName').removeAttribute('title');
+                const scbIn = el('settingsConnectBtn');
+                if (scbIn) scbIn.style.display = 'none';
                 el('settingsNpub').textContent = npubDisplay(nostrPublicKey);
                 el('settingsMode').textContent = authMode === 'embedded' ? 'In-app key' : 'NIP-07 extension';
                 el('settingsMode').style.background = '#e8f5e9';
@@ -4196,15 +4259,23 @@
                 el('settingsMode').textContent = 'No identity';
                 el('settingsMode').style.background = '#eee';
                 el('settingsKeyStatus').textContent = 'Create a free identity on the Home or Write Review page — no account needed.';
+                // Jeffrey's ask (Dec 5): the "Not signed in" area itself is the connect button.
+                el('settingsIdentityName').onclick = connectAlbySmart;
+                el('settingsIdentityName').style.cursor = 'pointer';
+                el('settingsIdentityName').title = 'Click to connect Alby \u2014 waits for the extension and reloads once if needed';
+                const scb = el('settingsConnectBtn');
+                if (scb) scb.style.display = 'inline-block';
             }
         }
 
         function loginCtaHtml() {
-            const albyBtn = window.nostr ? '<button class="btn-secondary" onclick="connectNostr()" style="flex:1;">Connect Alby</button>' : '';
+            // Alby button is ALWAYS shown: the extension may simply be late to
+            // inject, and connectAlbySmart handles wait/reload fallbacks.
+            const albyBtn = '<button class="btn-secondary" onclick="connectAlbySmart()" style="flex:1;">Connect Alby</button>';
             return '<div class="cta-banner">'
-                + '<div style="font-weight:600;margin-bottom:6px;">✨ No login needed</div>'
-                + '<div style="margin-bottom:10px;color:var(--text-muted);">Create a free Nostr identity right here — your key stays on this device, and you can back it up anytime in Settings.</div>'
-                + '<div class="btn-row"><button class="login-btn" onclick="createIdentity()" style="flex:1;">⚡ Create free identity</button>' + albyBtn + '</div>'
+                + '<div style="font-weight:600;margin-bottom:6px;">\u2728 No login needed</div>'
+                + '<div style="margin-bottom:10px;color:var(--text-muted);">Create a free Nostr identity right here \u2014 your key stays on this device, and you can back it up anytime in Settings.</div>'
+                + '<div class="btn-row"><button class="login-btn" onclick="createIdentity()" style="flex:1;">\u26a1 Create free identity</button>' + albyBtn + '</div>'
                 + '<div style="margin-top:8px;font-size:12px;color:var(--text-muted);">Already have a key? Import it in Settings.</div>'
                 + '</div>';
         }
