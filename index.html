@@ -527,6 +527,14 @@
             font-size: 20px;
         }
 
+        .nav-icon img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+
         /* Forms */
         .form-container {
             padding: 16px;
@@ -1919,7 +1927,7 @@
             <div>DISCOVER</div>
         </div>
         <div class="nav-item" onclick="navigateTo('profile')" id="navProfile">
-            <div class="nav-icon">👤</div>
+            <div class="nav-icon" id="navMeIcon">👤</div>
             <div>ME</div>
         </div>
         <div class="nav-item" onclick="navigateTo('settings')" id="navSettings">
@@ -3343,7 +3351,25 @@
         initRelays();
         
         // Profile
+        function updateNavAvatar() {
+            const el = document.getElementById('navMeIcon');
+            if (!el) return;
+            const pic = nostrPublicKey ? safeUrl(userProfile?.picture) : '';
+            const existing = el.querySelector('img');
+            if (pic) {
+                if (existing && existing.getAttribute('src') === pic) return;
+                el.innerHTML = `<img src="${escapeHtml(pic)}" alt="" onerror="navAvatarFallback(this)">`;
+            } else if (existing) {
+                el.textContent = '👤';
+            }
+        }
+
+        function navAvatarFallback(img) {
+            img.parentNode.textContent = '👤';
+        }
+
         function updateProfile() {
+            updateNavAvatar();
             if (nostrPublicKey) {
                 const shortPubkey = nostrPublicKey.substring(0, 8);
                 
