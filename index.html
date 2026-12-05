@@ -1325,6 +1325,10 @@
         [data-theme="dark"] body { background: #0a0a0a; }
         [data-theme="dark"] img.restaurant-photo[src^="data:image/svg"] { filter: invert(0.9); }
         [data-theme="dark"] .venue-card .cuisine-tag[style] { background: #3a2424 !important; }
+        .sync-btn { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); padding: 4px 12px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .sync-btn.sync-ok { background: #1f8a4c; border-color: #1f8a4c; color: #fff; }
+        .sync-btn.sync-fail { background: var(--primary-red); border-color: var(--primary-red); color: #fff; }
+        [data-theme="dark"] .sync-btn.sync-ok { background: #2e7d32; border-color: #2e7d32; }
         [data-theme="dark"] .demo-chip { background: #2c3136; color: #90a4ae; }
         [data-theme="dark"] .source-chip { background: #1b3a21; color: #66bb6a; }
         [data-theme="dark"] .cta-banner { background: #3a2f1a; border-color: #6b5426; color: #e0c080; }
@@ -1410,9 +1414,8 @@
 
     <!-- Discover Page -->
     <div class="page active" id="discoverPage">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 2px 8px;font-size:12px;color:var(--text-muted);">
-            <span id="relaySyncStatus">tap to sync live reviews</span>
-            <button onclick="refreshLiveReviews(document.getElementById('relaySyncStatus'))" style="background:var(--surface);color:var(--primary-red);border:1px solid var(--primary-red);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;">⟳ Sync from relays</button>
+        <div style="display:flex;justify-content:flex-end;align-items:center;padding:4px 2px 6px;">
+            <button id="relaySyncStatus" class="sync-btn" onclick="refreshLiveReviews(this)" title="Sync live reviews from relays">⟳ Sync</button>
         </div>
         <div id="restaurantList"></div>
         <div id="experienceSection" style="display:none;">
@@ -3217,15 +3220,35 @@
             return added;
         }
 
+        function setSyncState(el, state, n) {
+            // The sync button IS the status light: green+check = live, red = failed, grey = busy.
+            if (!el) return;
+            el.classList.remove('sync-ok', 'sync-fail', 'sync-busy');
+            if (state === 'ok') {
+                el.classList.add('sync-ok');
+                el.innerHTML = '✓ Live';
+                el.title = n > 0 ? `+${n} live review${n===1?'':'s'} from relays` : 'Up to date';
+            } else if (state === 'fail') {
+                el.classList.add('sync-fail');
+                el.innerHTML = '⟳ Retry';
+                el.title = 'Relay sync failed — tap to retry';
+            } else {
+                el.classList.add('sync-busy');
+                el.innerHTML = '⟳';
+                el.title = 'Syncing…';
+            }
+        }
+
         async function refreshLiveReviews(statusEl) {
             // Pull from relays and fold into the feed. Called at startup and on demand.
-            if (statusEl) statusEl.textContent = 'syncing…';
+            const el = statusEl || document.getElementById('relaySyncStatus');
+            setSyncState(el, 'busy');
             try {
                 const live = await fetchReviewsFromRelays({ since: Math.floor(Date.now()/1000) - 30*86400 });
                 const n = mergeLiveReviews(live);
-                if (statusEl) statusEl.textContent = n > 0 ? `+${n} live review${n===1?'':'s'} from relays` : 'up to date';
+                setSyncState(el, 'ok', n);
             } catch (e) {
-                if (statusEl) statusEl.textContent = 'relay sync failed';
+                setSyncState(el, 'fail');
                 console.warn('relay read failed:', e);
             }
         }
