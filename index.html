@@ -1430,7 +1430,8 @@
         .lightbox-overlay { position: fixed; inset: 0; background: #000; z-index: 450; display: none; flex-direction: column; }
         .lightbox-overlay.active { display: flex; }
         .lightbox-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; color: rgba(255,255,255,0.85); font-size: 12px; font-weight: 600; }
-        .lightbox-track { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+        .lightbox-track { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .lightbox-track::-webkit-scrollbar { display: none; }
         .lightbox-item { min-width: 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; }
         .lightbox-item img, .lightbox-item video { max-width: 100%; max-height: 100%; object-fit: contain; }
         .lightbox-dots { display: flex; justify-content: center; gap: 5px; padding: 8px 0 2px; }
@@ -1445,6 +1446,16 @@
         .hero-dots { position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; pointer-events: none; z-index: 2; }
         .detail-hero-back { z-index: 3; }
         .detail-hero-info { z-index: 2; }
+        /* Carousel nav (owner UX fix): dots alone gave no way to advance. Arrows + tappable dots. */
+        .car-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(0,0,0,0.45); color: #fff; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .car-arrow:hover { background: rgba(0,0,0,0.65); }
+        .car-arrow.prev { left: 8px; }
+        .car-arrow.next { right: 8px; }
+        .car-arrow[disabled] { opacity: 0.3; pointer-events: none; }
+        .lightbox-overlay .car-arrow { z-index: 5; background: rgba(255,255,255,0.18); }
+        .lightbox-overlay .car-arrow:hover { background: rgba(255,255,255,0.32); }
+        .hero-dots { pointer-events: auto; }
+        .hdot { border: none; padding: 0; width: 8px; height: 8px; cursor: pointer; pointer-events: auto; }
         .media-previews { display: flex; flex-wrap: wrap; gap: 8px; }
         .media-prev { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; background: #111; }
         .media-prev img, .media-prev video { width: 100%; height: 100%; object-fit: cover; }
@@ -1924,6 +1935,8 @@
             <button class="reel-x" onclick="closeLightbox()">✕</button>
         </div>
         <div class="lightbox-track" id="lightboxTrack"></div>
+        <button class="car-arrow prev" onclick="lightboxStep(-1)" aria-label="Previous photo">‹</button>
+        <button class="car-arrow next" onclick="lightboxStep(1)" aria-label="Next photo">›</button>
         <div class="lightbox-dots" id="lightboxDots"></div>
         <div class="lightbox-cap" id="lightboxCap"></div>
     </div>
@@ -2779,8 +2792,9 @@
                     ? `<div class="hero-slide" ${open}><video src="${escapeHtml(safeUrl(m.url))}"${m.thumb ? ` poster="${escapeHtml(safeUrl(m.thumb))}"` : ''} muted loop playsinline webkit-playsinline preload="metadata"${i === 0 ? ' autoplay' : ''}></video><span class="thumb-play">\u25b6</span></div>`
                     : `<div class="hero-slide" ${open}><img src="${escapeHtml(safeUrl(m.url))}" alt="${escapeHtml(r.name)}" loading="${i === 0 ? 'eager' : 'lazy'}" onerror="this.onerror=null;this.src='${noPhoto}'"></div>`;
             }).join('');
-            const dots = items.length > 1 ? `<div class="hero-dots">${items.map((m, i) => `<span class="hdot${i === 0 ? ' on' : ''}"></span>`).join('')}</div>` : '';
-            return `<div class="hero-carousel"><div class="hero-track" onscroll="heroTrackScroll(this)">${slides}</div>${dots}</div>`;
+            const dots = items.length > 1 ? `<div class="hero-dots">${items.map((m, i) => `<button class="hdot${i === 0 ? ' on' : ''}" onclick="heroGo(this, ${i})" aria-label="Photo ${i + 1}"></button>`).join('')}</div>` : '';
+            const arrows = items.length > 1 ? `<button class="car-arrow prev" disabled onclick="heroStep(this, -1)" aria-label="Previous photo">‹</button><button class="car-arrow next" onclick="heroStep(this, 1)" aria-label="Next photo">›</button>` : '';
+            return `<div class="hero-carousel"><div class="hero-track" onscroll="heroTrackScroll(this)">${slides}</div>${dots}${arrows}</div>`;
         }
 
         function heroTrackScroll(el) {
@@ -2789,6 +2803,11 @@
             el.querySelectorAll('.hero-slide video').forEach((v, k) => {
                 if (k === i) { if (v.muted) v.play().catch(() => { }); } else { v.pause(); }
             });
+            const car = el.parentElement;
+            const n = el.querySelectorAll('.hero-slide').length;
+            const pv = car.querySelector('.car-arrow.prev'), nx = car.querySelector('.car-arrow.next');
+            if (pv) pv.toggleAttribute('disabled', i <= 0);
+            if (nx) nx.toggleAttribute('disabled', i >= n - 1);
         }
 
         function openLightboxSet(setId, index) {
@@ -2806,21 +2825,17 @@
             document.getElementById('lightboxOverlay').classList.add('active');
             document.body.style.overflow = 'hidden';
             const idx = Math.max(0, Math.min(lightboxItems.length - 1, index || 0));
+            track.scrollLeft = idx * track.clientWidth;
+            lightboxSync(idx);
             track.onscroll = () => {
                 clearTimeout(track._lbT);
                 track._lbT = setTimeout(() => {
                     const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-                    lightboxUpdate(i);
-                    track.querySelectorAll('video').forEach((vid, k) => {
-                        if (k !== i) { vid.pause(); return; }
-                        if (vid.paused) { const p = vid.play(); if (p && p.catch) p.catch(() => { }); }
-                    });
+                    lightboxSync(i);
                 }, 120);
             };
             requestAnimationFrame(() => {
                 const slide = track.children[idx];
-                if (slide) track.scrollLeft = slide.offsetLeft;
-                lightboxUpdate(idx);
                 const v = slide && slide.querySelector('video');
                 if (v) {
                     // Opened from a tap: try sound first, fall back to muted autoplay.
@@ -2831,13 +2846,24 @@
             });
         }
 
+        function lightboxSync(i) {
+            lightboxUpdate(i);
+            document.querySelectorAll('#lightboxTrack video').forEach((vid, k) => {
+                if (k !== i) { vid.pause(); return; }
+                if (vid.paused) { const p = vid.play(); if (p && p.catch) p.catch(() => { }); }
+            });
+        }
+
         function lightboxUpdate(i) {
             const cap = document.getElementById('lightboxCap');
             const cnt = document.getElementById('lightboxCount');
             const dots = document.getElementById('lightboxDots');
             if (cap) cap.textContent = (lightboxItems[i] && lightboxItems[i].caption) || '';
             if (cnt) cnt.textContent = (i + 1) + ' / ' + lightboxItems.length;
-            if (dots) dots.innerHTML = lightboxItems.map((m, k) => `<span class="hdot${k === i ? ' on' : ''}"></span>`).join('');
+            if (dots) dots.innerHTML = lightboxItems.map((m, k) => `<button class="hdot${k === i ? ' on' : ''}" onclick="lightboxGo(${k})" aria-label="Photo ${k + 1}"></button>`).join('');
+            const pv = document.querySelector('#lightboxOverlay .car-arrow.prev'), nx = document.querySelector('#lightboxOverlay .car-arrow.next');
+            if (pv) pv.toggleAttribute('disabled', i <= 0);
+            if (nx) nx.toggleAttribute('disabled', i >= lightboxItems.length - 1);
         }
 
         function closeLightbox() {
@@ -2845,6 +2871,39 @@
             document.querySelectorAll('#lightboxTrack video').forEach(v => { try { v.pause(); } catch (e) { } });
             if (!document.getElementById('reelsOverlay').classList.contains('active')) document.body.style.overflow = '';
         }
+
+        function heroStep(btn, dir) {
+            const track = btn.closest('.hero-carousel').querySelector('.hero-track');
+            const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+            const n = track.querySelectorAll('.hero-slide').length;
+            const t = Math.max(0, Math.min(n - 1, i + dir));
+            track.scrollLeft = t * track.clientWidth;
+            heroTrackScroll(track);
+        }
+        function heroGo(btn, k) {
+            const track = btn.closest('.hero-carousel').querySelector('.hero-track');
+            track.scrollLeft = k * track.clientWidth;
+            heroTrackScroll(track);
+        }
+        function lightboxStep(dir) {
+            const track = document.getElementById('lightboxTrack');
+            const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+            const t = Math.max(0, Math.min(lightboxItems.length - 1, i + dir));
+            track.scrollLeft = t * track.clientWidth;
+            lightboxSync(t);
+        }
+        function lightboxGo(k) {
+            const track = document.getElementById('lightboxTrack');
+            track.scrollLeft = k * track.clientWidth;
+            lightboxSync(k);
+        }
+        document.addEventListener('keydown', (e) => {
+            const lb = document.getElementById('lightboxOverlay');
+            if (!lb || !lb.classList.contains('active')) return;
+            if (e.key === 'ArrowLeft') { lightboxStep(-1); e.preventDefault(); }
+            else if (e.key === 'ArrowRight') { lightboxStep(1); e.preventDefault(); }
+            else if (e.key === 'Escape') closeLightbox();
+        });
 
         // --- Review-form media picker (upload happens inside submitReview) ---
         let pendingMedia = []; // [{kind:'video'|'image', file, objUrl}]
