@@ -132,6 +132,8 @@ python3 deploy/coord.py status                # who holds what
 
 ## Deploy
 
+> **Dev-first gate (owner, 2026-12-05):** changes go to **dev `localhost:8123`** for Jeffrey's review first. Do **not** deploy to prod (`deploy.sh staging` / scp to `/var/www/grubseal`) until he explicitly approves. Committing to git is not deploying to prod.
+
 `deploy/deploy.sh` — rsyncs the app + NIP-05 `nostr.json` to the VPS and installs the Caddy block (`deploy/Caddyfile.grubseal`). `deploy/deploy.sh --check` verifies live endpoints without changing anything.
 
 ## Resources
