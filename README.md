@@ -17,12 +17,15 @@ Reviewed venues are identified by the address `30023:<author-pubkey>:<venue-id>`
 ### Venue registry — kind `30023` (parameterized/replaceable, NIP-33 style)
 
 One event per venue per author; the newest event for the same `d` tag wins (edit = republish).
+Discovery queries filter `#t: ["grubseal-venue"]` — a bare kind-30023 query is drowned by the
+NIP-23 article firehose within hours. Events published before this tag existed are not discoverable.
 
 ```jsonc
 {
   "kind": 30023,
   "tags": [
     ["d", "<venue-id>"],          // stable slug: name-<timestamp>
+    ["t", "grubseal-venue"],      // narrowing tag for discovery (#t query)
     ["title", "<venue name>"],
     ["t", "<category>"],          // food | cafe | bar | ...
     ["t", "<cuisine>", ...],      // repeated per cuisine

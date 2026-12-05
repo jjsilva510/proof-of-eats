@@ -37,7 +37,7 @@ const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 
 // Mirror of app venueEventTemplate — keep in sync if the format changes.
 function venueEvent(v, createdAt) {
-  const tags = [['d', v.id], ['title', v.name], ['t', v.category || 'food']];
+  const tags = [['d', v.id], ['t', 'grubseal-venue'], ['title', v.name], ['t', v.category || 'food']];
   (v.cuisine || []).forEach((c) => tags.push(['t', c]));
   if (v.photo) tags.push(['image', v.photo]);
   if (v.website && v.website !== '#') tags.push(['web', v.website]);
@@ -145,7 +145,7 @@ function verifyAuthor(pkHex) {
   for (let i = 0; i < list.length; i++) {
     const tmpl = venueEvent(list[i]);
     if (!publish) {
-      console.log(`\n[${i + 1}/${list.length}] ${list[i].name}\n  d=${tmpl.tags[0][1]}\n  title=${tmpl.tags[1][1]}  loc=${(tmpl.tags.find((t) => t[0] === 'location') || [,''])[1]}`);
+      console.log(`\n[${i + 1}/${list.length}] ${list[i].name}\n  d=${tmpl.tags[0][1]}\n  title=${(tmpl.tags.find((t) => t[0] === 'title') || [,''])[1]}  loc=${(tmpl.tags.find((t) => t[0] === 'location') || [,''])[1]}`);
       console.log('  content=' + tmpl.content);
       continue;
     }

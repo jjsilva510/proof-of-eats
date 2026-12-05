@@ -1415,7 +1415,7 @@
     <!-- Discover Page -->
     <div class="page active" id="discoverPage">
         <div style="display:flex;justify-content:flex-end;align-items:center;padding:4px 2px 6px;">
-            <button id="relaySyncStatus" class="sync-btn" onclick="refreshLiveReviews(this)" title="Sync live reviews from relays">⟳ Sync</button>
+            <button id="relaySyncStatus" class="sync-btn" onclick="refreshLiveReviews(this)" title="Sync live reviews from relays">⟳ Sync relays</button>
         </div>
         <div id="restaurantList"></div>
         <div id="experienceSection" style="display:none;">
@@ -1852,7 +1852,7 @@
             rest.avgEnviron = avg('environ');
             rest.avgService = avg('service');
             rest.avgPrice = n ? rs.reduce(function(a,x){ return a + (x.price||0); },0)/n : (rest.avgPrice||0);
-            rest.totalRating = (rest.avgTaste + rest.avgEnviron + rest.avgService) / 3;
+            rest.totalRating = (rest.avgTaste + rest.avgEnviron + rest.avgService) / 6; // mean of three 0–10 labels, halved onto the 0–5 star scale
             rest.checkins = Math.max(rest.checkins || 0, n);
         }
         function toast(msg, type) {
@@ -2301,6 +2301,10 @@
             return ['bars', 'luxury', 'sightseeing', 'localfun'].includes(r.category || 'food');
         }
 
+        // Star counts must stay within 0–5: an out-of-range score once crashed
+        // the whole feed via '☆'.repeat(negative).
+        function starCount(v) { return Math.max(0, Math.min(5, Math.floor(v || 0))); }
+
         function venueCardHtml(r) {
             return `
                 <div class="restaurant-card venue-card" onclick="openRestaurant(${escAttrJs(r.id)})">
@@ -2308,7 +2312,7 @@
                     <div class="restaurant-info">
                         <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
-                        <div class="rating-stars">${'★'.repeat(Math.floor(r.totalRating))}${'☆'.repeat(5 - Math.floor(r.totalRating))} ${r.totalRating.toFixed(1)}/5</div>
+                        <div class="rating-stars">${'★'.repeat(starCount(r.totalRating))}${'☆'.repeat(5 - starCount(r.totalRating))} ${(r.totalRating || 0).toFixed(1)}/5</div>
                         <div class="price-row">${escapeHtml(r.priceRange)} / $${r.avgPrice} per person</div>
                         <div class="cuisine-tags">
                             <span class="cuisine-tag" style="background:#fff1f0;color:var(--primary-red)">${catLabel(r)}</span>
@@ -2377,7 +2381,7 @@
                         </div>
                         <div class="review-meta">
                             <span>${timeAgo}</span> | 
-                            <span class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                            <span class="review-stars">${'★'.repeat(starCount(r.rating))}${'☆'.repeat(5 - starCount(r.rating))}</span>
                         </div>
                         ${photosHtml}
                         <div class="review-text ${isLong ? 'truncated' : ''}" id="text-${escapeHtml(r.id)}">${escapeHtml(r.text)}</div>
@@ -3146,6 +3150,7 @@
                 const service = tagVal('l', 'com.proofofeat.service');
                 const price = tagVal('l', 'com.proofofeat.price');
                 if ([taste, environ, service, price].some(v => v === undefined || isNaN(v))) return null;
+                if ([taste, environ, service].some(v => v < 0 || v > 10) || price < 0) return null; // labels are 0–10; reject spam/malformed events
                 return {
                     id: 'nostr-' + ev.id,
                     eventId: ev.id,
@@ -3226,15 +3231,15 @@
             el.classList.remove('sync-ok', 'sync-fail', 'sync-busy');
             if (state === 'ok') {
                 el.classList.add('sync-ok');
-                el.innerHTML = '✓ Live';
+                el.innerHTML = '✓ Relays live';
                 el.title = n > 0 ? `+${n} live review${n===1?'':'s'} from relays` : 'Up to date';
             } else if (state === 'fail') {
                 el.classList.add('sync-fail');
-                el.innerHTML = '⟳ Retry';
+                el.innerHTML = '⟳ Retry relays';
                 el.title = 'Relay sync failed — tap to retry';
             } else {
                 el.classList.add('sync-busy');
-                el.innerHTML = '⟳';
+                el.innerHTML = '⟳ Syncing…';
                 el.title = 'Syncing…';
             }
         }
@@ -3262,6 +3267,7 @@
         function venueEventTemplate(rest) {
             const tags = [
                 ['d', rest.id],
+                ['t', 'grubseal-venue'], // narrowing tag: keeps discovery out of the NIP-23 article firehose
                 ['title', rest.name],
                 ['t', rest.category || 'food']
             ];
@@ -3320,7 +3326,7 @@
         }
 
         async function fetchVenuesFromRelays(opts = {}) {
-            const filters = { kinds: [VENUE_KIND], limit: opts.limit || 200 };
+            const filters = { kinds: [VENUE_KIND], '#t': ['grubseal-venue'], limit: opts.limit || 200 }; // #t narrows past the kind-30023 article firehose
             if (opts.authors && opts.authors.length) filters.authors = opts.authors;
             const results = await queryRelays(configuredRelays, filters);
             // NIP-33 replaceable semantics: newest event wins per author + d-tag.
