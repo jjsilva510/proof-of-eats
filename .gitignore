@@ -26,3 +26,6 @@ memory/
 
 # Local seed data (venue list stays local until the owner commits it)
 deploy/venues.json
+
+# Concurrent-edit coordination locks + ledger (local-only, see deploy/coord.py)
+.coord/
