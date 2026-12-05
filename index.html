@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>GrubSeal - Real reviews. Honest scores. Lightning fast.</title>
+    <meta name="description" content="GrubSeal — Nostr-native food check-ins and reviews. Real reviews, honest TASTE/ENVIRON/SERVICE scores, Lightning zaps. Your keys, your data.">
+    <meta property="og:title" content="GrubSeal — Real reviews. Honest scores. Lightning fast.">
+    <meta property="og:description" content="Nostr-native food check-ins and reviews. Publish under your own keys; zap reviewers with Lightning.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#E4393C">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%AD%3C/text%3E%3C/svg%3E">
     <style>
         * {
             margin: 0;
@@ -20,6 +26,21 @@
             --text-muted: #999999;
             --card-shadow: 0 1px 3px rgba(0,0,0,0.1);
             --border-radius: 8px;
+            --surface: #ffffff;
+            --surface-2: #f5f5f5;
+            --border: #eeeeee;
+            --hover-red: #fff5f5;
+        }
+        [data-theme="dark"] {
+            --bg-gray: #121212;
+            --text-dark: #e8e8e8;
+            --text-light: #b0b0b0;
+            --text-muted: #8a8a8a;
+            --card-shadow: 0 1px 4px rgba(0,0,0,0.5);
+            --surface: #1e1e1e;
+            --surface-2: #2a2a2a;
+            --border: #3a3a3a;
+            --hover-red: #3a2222;
         }
 
         body {
@@ -81,8 +102,8 @@
         /* Search Bar - Yelp Style */
         .search-container {
             padding: 12px 16px;
-            background: white;
-            border-bottom: 1px solid #eee;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
             position: sticky;
             top: 52px;
             z-index: 99;
@@ -93,17 +114,17 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            background: white;
+            background: var(--surface);
         }
 
         .search-input-wrapper {
             flex: 1;
             display: flex;
             align-items: center;
-            background: white;
+            background: var(--surface);
             border-radius: 999px;
             padding: 9px 14px;
-            border: 1.5px solid #e2e2e2;
+            border: 1.5px solid var(--border);
             transition: border-color .15s;
         }
 
@@ -140,13 +161,13 @@
             border: 1.5px solid var(--primary-red);
             border-radius: 999px;
             padding: 6px 12px;
-            background: #fff;
+            background: var(--surface);
             cursor: pointer;
             white-space: nowrap;
         }
 
         .qr-chip:hover {
-            background: #fff1f0;
+            background: var(--hover-red);
         }
 
         .filter-btn {
@@ -223,7 +244,7 @@
             flex: 1;
             display: flex;
             align-items: center;
-            background: white;
+            background: var(--surface);
             border-radius: 6px;
             padding: 8px 12px;
             border: 2px solid transparent;
@@ -269,9 +290,9 @@
 
         .filter-btn {
             padding: 10px 16px;
-            background: white;
+            background: var(--surface);
             color: var(--text-dark);
-            border: 1px solid #ddd;
+            border: 1px solid var(--border);
             border-radius: 6px;
             font-size: 14px;
             font-weight: 500;
@@ -280,12 +301,12 @@
         }
 
         .filter-btn:hover {
-            background: #f5f5f5;
+            background: var(--surface-2);
         }
 
         /* Restaurant Card */
         .restaurant-card {
-            background: white;
+            background: var(--surface);
             margin: 12px 16px;
             border-radius: var(--border-radius);
             box-shadow: var(--card-shadow);
@@ -302,7 +323,7 @@
             width: 100%;
             height: 180px;
             object-fit: cover;
-            background: #eee;
+            background: var(--surface-2);
         }
 
         .restaurant-info {
@@ -359,7 +380,7 @@
 
         /* Review Card */
         .review-card {
-            background: white;
+            background: var(--surface);
             margin: 12px 16px;
             padding: 12px;
             border-radius: var(--border-radius);
@@ -479,8 +500,8 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: white;
-            border-top: 1px solid #eee;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
             display: flex;
             justify-content: space-around;
             padding: 8px 0;
@@ -528,7 +549,7 @@
         .form-input, .form-textarea, .form-select {
             width: 100%;
             padding: 10px 12px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--border);
             border-radius: 6px;
             font-size: 14px;
             font-family: inherit;
@@ -587,7 +608,7 @@
         }
 
         .modal-content {
-            background: white;
+            background: var(--surface);
             border-radius: 16px 16px 0 0;
             padding: 20px;
             width: 100%;
@@ -632,10 +653,10 @@
 
         /* Profile */
         .profile-header {
-            background: white;
+            background: var(--surface);
             padding: 24px 16px;
             text-align: center;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid var(--border);
         }
 
         .profile-avatar {
@@ -690,7 +711,7 @@
         .spinner {
             width: 32px;
             height: 32px;
-            border: 3px solid #eee;
+            border: 3px solid var(--border);
             border-top-color: var(--primary-red);
             border-radius: 50%;
             animation: spin 1s linear infinite;
@@ -742,7 +763,7 @@
         }
 
         .cuisine-tag {
-            background: #f0f0f0;
+            background: var(--surface-2);
             padding: 3px 8px;
             border-radius: 4px;
             font-size: 11px;
@@ -752,8 +773,8 @@
         /* View menu toolbar (Map / Exchange Rate) */
         .view-toolbar {
             padding: 10px 0 10px 16px;
-            background: white;
-            border-bottom: 1px solid #eee;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
             display: block;
             position: relative;
         }
@@ -765,15 +786,15 @@
             top: 10px;
             bottom: 10px;
             width: 26px;
-            background: linear-gradient(transparent, #fff 75%);
+            background: linear-gradient(transparent, var(--surface) 75%);
             pointer-events: none;
         }
 
         .menu-btn {
             padding: 7px 14px;
-            border: 1.5px solid #e2e2e2;
+            border: 1.5px solid var(--border);
             border-radius: 999px;
-            background: #fff;
+            background: var(--surface);
             font-size: 13px;
             font-weight: 600;
             color: var(--text-dark);
@@ -798,9 +819,9 @@
             flex: 0 0 auto;
             scroll-snap-align: start;
             width: 118px;
-            border: 1.5px solid #e2e2e2;
+            border: 1.5px solid var(--border);
             border-radius: 12px;
-            background: #fff;
+            background: var(--surface);
             padding: 12px 6px;
             display: flex;
             flex-direction: column;
@@ -813,7 +834,7 @@
             transition: border-color .15s, background .15s, transform .1s;
         }
 
-        .tile:hover { border-color: var(--primary-red); background: #fff5f5; color: var(--primary-red); }
+        .tile:hover { border-color: var(--primary-red); background: var(--hover-red); color: var(--primary-red); }
 
         .tile:active { transform: scale(.96); }
 
@@ -833,7 +854,7 @@
         .map-modal.active { display: flex; }
         .map-box {
             width: min(680px, 100%);
-            background: #fff;
+            background: var(--surface);
             border-radius: 14px;
             overflow: hidden;
         }
@@ -847,7 +868,7 @@
         }
         .map-head button {
             border: none;
-            background: #f2f2f2;
+            background: var(--surface-2);
             border-radius: 999px;
             padding: 5px 12px;
             font-size: 12px;
@@ -869,7 +890,7 @@
         .fx-modal.active { display: flex; }
         .fx-box {
             width: min(460px, 100%);
-            background: #fff;
+            background: var(--surface);
             border-radius: 14px;
             padding: 18px;
         }
@@ -882,21 +903,21 @@
         }
 
         .fx-chip {
-            border: 1.5px solid #e2e2e2;
+            border: 1.5px solid var(--border);
             border-radius: 999px;
             padding: 6px 13px;
             font-size: 12px;
             font-weight: 700;
-            color: #555;
+            color: var(--text-light);
             cursor: pointer;
-            background: #fff;
+            background: var(--surface);
             user-select: none;
         }
 
         .fx-chip.active {
             border-color: var(--primary-red);
             color: var(--primary-red);
-            background: #fff1f0;
+            background: var(--hover-red);
         }
         .fx-head {
             display: flex;
@@ -908,7 +929,7 @@
         }
         .fx-head button {
             border: none;
-            background: #f2f2f2;
+            background: var(--surface-2);
             border-radius: 999px;
             padding: 5px 12px;
             font-size: 12px;
@@ -919,7 +940,7 @@
             justify-content: space-between;
             padding: 11px 2px;
             font-size: 15px;
-            border-bottom: 1px solid #f2f2f2;
+            border-bottom: 1px solid var(--border);
         }
         .fx-row .cur { font-weight: 600; }
         .fx-row .val { color: var(--primary-red); font-weight: 700; }
@@ -948,22 +969,22 @@
             .header {
                 max-width: 1200px;
                 margin: 0 auto;
-                border-left: 1px solid #ddd;
-                border-right: 1px solid #ddd;
+                border-left: 1px solid var(--border);
+                border-right: 1px solid var(--border);
             }
             
             .search-container {
                 max-width: 1200px;
                 margin: 0 auto;
-                border-left: 1px solid #ddd;
-                border-right: 1px solid #ddd;
+                border-left: 1px solid var(--border);
+                border-right: 1px solid var(--border);
             }
             
             .sort-container {
                 max-width: 1200px;
                 margin: 0 auto;
-                border-left: 1px solid #ddd;
-                border-right: 1px solid #ddd;
+                border-left: 1px solid var(--border);
+                border-right: 1px solid var(--border);
             }
             
             /* Multi-column layout for restaurant cards on desktop */
@@ -994,8 +1015,8 @@
 
         /* Settings / identity */
         .settings-card {
-            background: #fff;
-            border: 1px solid #eee;
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 16px;
             margin-bottom: 16px;
@@ -1016,7 +1037,7 @@
             flex-wrap: wrap;
         }
         .btn-secondary {
-            background: #fff;
+            background: var(--surface);
             color: var(--primary-red);
             border: 1px solid var(--primary-red);
             border-radius: 8px;
@@ -1026,25 +1047,25 @@
             cursor: pointer;
         }
         .btn-secondary:hover {
-            background: #fff5f5;
+            background: var(--hover-red);
         }
         .key-box {
-            background: #f7f7f7;
-            border: 1px dashed #ccc;
+            background: var(--surface-2);
+            border: 1px dashed var(--border);
             border-radius: 8px;
             padding: 10px 12px;
             font-family: monospace;
             font-size: 12px;
             word-break: break-all;
             margin: 10px 0;
-            color: #333;
+            color: var(--text-dark);
         }
         .badge {
             font-size: 11px;
             padding: 3px 8px;
             border-radius: 999px;
-            background: #eee;
-            color: #445;
+            background: var(--surface-2);
+            color: var(--text-light);
             white-space: nowrap;
         }
         .cta-banner {
@@ -1058,7 +1079,7 @@
 
         .add-restaurant-toggle {
             width: 100%;
-            background: #fff;
+            background: var(--surface);
             border: 1.5px dashed var(--primary-red);
             color: var(--primary-red);
             border-radius: 10px;
@@ -1069,7 +1090,7 @@
             transition: background 0.15s;
         }
         .add-restaurant-toggle:hover {
-            background: #fff5f5;
+            background: var(--hover-red);
         }
 
         /* Restaurant detail page */
@@ -1126,8 +1147,8 @@
         }
         .detail-score {
             flex: 1;
-            background: #fff;
-            border: 1px solid #eee;
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 10px;
             padding: 10px 6px;
             text-align: center;
@@ -1145,9 +1166,9 @@
         }
         .back-btn {
             display: inline-block;
-            background: #fff;
+            background: var(--surface);
             color: var(--primary-red);
-            border: 1px solid #ddd;
+            border: 1px solid var(--border);
             border-radius: 999px;
             padding: 7px 14px;
             font-size: 13px;
@@ -1156,13 +1177,13 @@
             margin-bottom: 14px;
         }
         .back-btn:hover {
-            background: #fff5f5;
+            background: var(--hover-red);
         }
         .exp-title {
             padding: 16px 2px 10px;
             font-size: 17px;
             font-weight: 800;
-            color: #1a1a2e;
+            color: var(--text-dark);
         }
         .demo-chip {
             display: inline-block;
@@ -1209,8 +1230,8 @@
         .zap-amt {
             flex: 1;
             min-width: 64px;
-            background: #fff;
-            border: 1px solid #ddd;
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 8px;
             padding: 9px 0;
             font-size: 13px;
@@ -1229,8 +1250,8 @@
             gap: 60px;
             overflow-x: auto;
             padding: 14px 18px;
-            background: #fff;
-            border-bottom: 1px solid #eee;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
             scrollbar-width: none;
         }
         .cat-strip::-webkit-scrollbar { display: none; }
@@ -1254,7 +1275,7 @@
             border: 2px solid rgba(0,0,0,0.05);
             transition: background .15s, border-color .15s;
         }
-        .cat-item:nth-child(1) .cat-icon { background: #fff1f0; }
+        .cat-item:nth-child(1) .cat-icon { background: var(--hover-red); }
         .cat-item:nth-child(2) .cat-icon { background: #fff3e0; }
         .cat-item:nth-child(3) .cat-icon { background: #e3f2fd; }
         .cat-item:nth-child(4) .cat-icon { background: #f3e5f5; }
@@ -1274,6 +1295,34 @@
             color: var(--primary-red);
             font-weight: 600;
         }
+        /* ===== GrubSeal additions: dark surfaces, theme toggle, toasts ===== */
+        .form-input, .form-textarea, .form-select { background: var(--surface); color: var(--text-dark); }
+        [data-theme="dark"] body { background: #0a0a0a; }
+        [data-theme="dark"] .demo-chip { background: #2c3136; color: #90a4ae; }
+        [data-theme="dark"] .source-chip { background: #1b3a21; color: #66bb6a; }
+        [data-theme="dark"] .cta-banner { background: #3a2f1a; border-color: #6b5426; color: #e0c080; }
+        [data-theme="dark"] #profileSetupNudge { background: #3a2f1a !important; border-color: #6b5426 !important; color: #e0c080; }
+        [data-theme="dark"] .badge { background: var(--surface-2); color: var(--text-light); }
+        [data-theme="dark"] .key-box { background: var(--surface-2); color: var(--text-dark); }
+        [data-theme="dark"] .submit-btn:disabled { background: #444; }
+        [data-theme="dark"] .cat-icon { border-color: rgba(255,255,255,0.08); }
+        [data-theme="dark"] .cat-item:nth-child(1) .cat-icon { background: #3a2424; }
+        [data-theme="dark"] .cat-item:nth-child(2) .cat-icon { background: #3a2e1a; }
+        [data-theme="dark"] .cat-item:nth-child(3) .cat-icon { background: #1a2a3a; }
+        [data-theme="dark"] .cat-item:nth-child(4) .cat-icon { background: #2e1a3a; }
+        [data-theme="dark"] .cat-item:nth-child(5) .cat-icon { background: #1a3a36; }
+        [data-theme="dark"] .cat-item:nth-child(6) .cat-icon { background: #3a1a28; }
+        [data-theme="dark"] #zapStatus { color: #e0a040 !important; }
+        .theme-toggle { background: rgba(255,255,255,0.18); border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s; }
+        .theme-toggle:hover { background: rgba(255,255,255,0.32); }
+        #toastWrap { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 400; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: max-content; max-width: 92vw; }
+        .toast { background: #222; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; line-height: 1.4; box-shadow: 0 4px 16px rgba(0,0,0,0.35); opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .25s; max-width: 92vw; text-align: center; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.error { background: #b3261e; }
+        .toast.success { background: #2e7d32; }
+        [data-theme="dark"] .toast { background: #e8e8e8; color: #111; }
+        [data-theme="dark"] .toast.error { background: #ef5350; color: #fff; }
+        [data-theme="dark"] .toast.success { background: #66bb6a; color: #111; }
     </style>
     <!-- Nostr Tools for fetching profile data -->
     <script src="vendor/nostr.bundle.js"></script>
@@ -1285,6 +1334,7 @@
             <h1 class="brand-name" onclick="navigateTo('discover')" title="GrubSeal — Home">GrubSeal</h1>
             <div class="tagline">Real reviews. Honest scores. Lightning fast.</div>
         </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
     </div>
 
     <!-- Search Bar - single input, no location field (visible on Discover and Search pages) -->
@@ -1333,9 +1383,9 @@
 
     <!-- Discover Page -->
     <div class="page active" id="discoverPage">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 2px 8px;font-size:12px;color:#888;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 2px 8px;font-size:12px;color:var(--text-muted);">
             <span id="relaySyncStatus">tap to sync live reviews</span>
-            <button onclick="refreshLiveReviews(document.getElementById('relaySyncStatus'))" style="background:#fff;color:var(--primary-red);border:1px solid var(--primary-red);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;">⟳ Sync from relays</button>
+            <button onclick="refreshLiveReviews(document.getElementById('relaySyncStatus'))" style="background:var(--surface);color:var(--primary-red);border:1px solid var(--primary-red);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;">⟳ Sync from relays</button>
         </div>
         <div id="restaurantList"></div>
         <div id="experienceSection" style="display:none;">
@@ -1495,7 +1545,7 @@
             
                 <button class="submit-btn" id="addRestaurantBtn" onclick="addRestaurant()">Add Restaurant</button>
                 </div>
-                <div style="border-top:1px solid #eee;margin:16px 0 6px;padding-top:12px;font-size:13px;color:var(--text-muted);">Restaurants you've added</div>
+                <div style="border-top:1px solid var(--border);margin:16px 0 6px;padding-top:12px;font-size:13px;color:var(--text-muted);">Restaurants you've added</div>
                 <div id="userAddedRestaurants">
                     <div class="empty-state">Sign in to see restaurants you add</div>
                 </div>
@@ -1700,6 +1750,8 @@
         </div>
     </div>
 
+    <div id="toastWrap"></div>
+
     <!-- Bottom Navigation -->
     <div class="bottom-nav">
         <div class="nav-item active" onclick="navigateTo('discover')" id="navDiscover">
@@ -1729,6 +1781,78 @@
         let lastProfileIssue = null; // human-readable reason when kind-0 fetch fails
         const LS_AUTH = 'poe_auth';
         let pendingBackupSecret = null;
+
+        // ===== Security + UI helpers (escape untrusted relay data, theme, toasts) =====
+        function escapeHtml(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
+                return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+            });
+        }
+        function escAttrJs(v) {
+            // Safe embedding of a string inside an inline event-handler attribute.
+            return escapeHtml(JSON.stringify(String(v == null ? '' : v)));
+        }
+        function safeUrl(u) {
+            var t = String(u == null ? '' : u).trim();
+            return /^https?:\/\//i.test(t) ? t : '';
+        }
+        function shortNpub(pk) {
+            try {
+                if (window.NostrTools && NostrTools.nip19 && /^[0-9a-f]{64}$/i.test(pk || '')) {
+                    var n = NostrTools.nip19.npubEncode(pk);
+                    return n.slice(0, 10) + '…' + n.slice(-4);
+                }
+            } catch (e) {}
+            return 'User ' + String(pk || '').substring(0, 8);
+        }
+        function avatarFor(pk, picture) {
+            var pic = safeUrl(picture);
+            if (pic) return '<img src="' + escapeHtml(pic) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.remove()">';
+            var h = 0, t = String(pk || '');
+            for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+            var hue = h % 360;
+            var init = escapeHtml(t.substring(0, 2).toUpperCase() || '?');
+            return '<div style="width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;background:hsl(' + hue + ',55%,45%);color:#fff;font-weight:700;">' + init + '</div>';
+        }
+        function recomputeVenueScores(rest) {
+            var rs = reviews.filter(function(x){ return x.restaurantId === rest.id; });
+            var n = rs.length;
+            function avg(f){ return n ? rs.reduce(function(a,x){ return a + (x[f]||0); },0)/n : 0; }
+            rest.avgTaste = avg('taste');
+            rest.avgEnviron = avg('environ');
+            rest.avgService = avg('service');
+            rest.avgPrice = n ? rs.reduce(function(a,x){ return a + (x.price||0); },0)/n : (rest.avgPrice||0);
+            rest.totalRating = (rest.avgTaste + rest.avgEnviron + rest.avgService) / 3;
+            rest.checkins = Math.max(rest.checkins || 0, n);
+        }
+        function toast(msg, type) {
+            var wrap = document.getElementById('toastWrap');
+            if (!wrap) return;
+            var el = document.createElement('div');
+            el.className = 'toast' + (type ? ' ' + type : '');
+            el.textContent = String(msg == null ? '' : msg);
+            wrap.appendChild(el);
+            requestAnimationFrame(function(){ el.classList.add('show'); });
+            setTimeout(function(){ el.classList.remove('show'); setTimeout(function(){ el.remove(); }, 300); }, 3600);
+        }
+        function applyTheme(t) {
+            document.documentElement.setAttribute('data-theme', t);
+            var btn = document.getElementById('themeToggle');
+            if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', t === 'dark' ? '#1e1e1e' : '#E4393C');
+        }
+        function toggleTheme() {
+            var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            var next = cur === 'dark' ? 'light' : 'dark';
+            try { localStorage.setItem('grubseal_theme', next); } catch (e) {}
+            applyTheme(next);
+        }
+        (function initTheme() {
+            var t = 'light';
+            try { t = localStorage.getItem('grubseal_theme') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
+            applyTheme(t);
+        })();
         
         // Relay management
         const DEFAULT_RELAYS = [
@@ -2038,7 +2162,7 @@
 
         function openRestaurant(restaurantId) {
             const r = restaurants.find(x => x.id === restaurantId);
-            if (!r) { alert('Restaurant not found'); return; }
+            if (!r) { toast('Restaurant not found'); return; }
             document.querySelectorAll('.page').forEach(p => { if (p.classList.contains('active')) restaurantSourcePage = p.id.replace('Page', ''); });
             if (restaurantSourcePage === 'restaurant') restaurantSourcePage = 'discover';
             renderRestaurantDetail(r);
@@ -2084,13 +2208,13 @@
                 : reviewsFor.map(rev => {
                     const initials = (rev.user || '?').substring(0, 2).toUpperCase();
                     const photosHtml = rev.photos && rev.photos.length > 0
-                        ? `<div class="review-photos">${rev.photos.slice(0, 3).map(p => `<img class="review-photo" src="${p}" onclick="window.open('${p}', '_blank')">`).join('')}</div>`
+                        ? `<div class="review-photos">${rev.photos.slice(0, 3).map(p => `<img class="review-photo" src="${escapeHtml(safeUrl(p))}" onclick="window.open(${escAttrJs(safeUrl(p))}, '_blank')">`).join('')}</div>`
                         : '';
                     return `<div class="review-card" style="margin-top:10px;">
                         <div class="review-header">
                             <div class="reviewer-info">
-                                <div class="reviewer-avatar">${initials}</div>
-                                <div class="reviewer-name">${rev.user}</div>
+                                <div class="reviewer-avatar">${escapeHtml(initials)}</div>
+                                <div class="reviewer-name">${escapeHtml(rev.user)}</div>
                             </div>
                             <div class="review-scores">
                                 <span>TASTE ${Number(rev.taste).toFixed(1)}</span>
@@ -2098,19 +2222,19 @@
                                 <span>SERVICE ${Number(rev.service).toFixed(1)}</span>
                             </div>
                         </div>
-                        <div class="review-meta"><span>${getTimeAgo(rev.timestamp)}</span> · <button class="action-btn" onclick="openZapReview('${rev.id}')" style="color:#ff9900;font-weight:600;font-size:12px;">⚡ Zap</button></div>
+                        <div class="review-meta"><span>${getTimeAgo(rev.timestamp)}</span> · <button class="action-btn" onclick="openZapReview(${escAttrJs(rev.id)})" style="color:#ff9900;font-weight:600;font-size:12px;">⚡ Zap</button></div>
                         ${photosHtml}
-                        <div class="review-text">${rev.text}</div>
+                        <div class="review-text">${escapeHtml(rev.text)}</div>
                     </div>`;
                 }).join('');
 
             el.innerHTML = `
                 <div class="detail-hero" style="margin-top:8px;">
                     <button class="detail-hero-back" onclick="goBackFromRestaurant()">← Back</button>
-                    <img src="${r.photo || ''}" alt="${r.name}" onerror="this.onerror=null;this.src='${noPhoto}'">
+                    <img src="${escapeHtml(safeUrl(r.photo || ''))}" alt="${escapeHtml(r.name)}" onerror="this.onerror=null;this.src='${noPhoto}'">
                     <div class="detail-hero-info">
-                        <div class="detail-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
-                        <div class="detail-loc">📍 ${[r.neighborhood, r.city].filter(Boolean).join(', ')}</div>
+                        <div class="detail-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                        <div class="detail-loc">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
                     </div>
                 </div>
 
@@ -2120,17 +2244,17 @@
                     <div class="detail-score"><div class="v">${Number(r.avgService || 0).toFixed(1)}</div><div class="k">SERVICE</div></div>
                 </div>
 
-                <div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:14px;">
+                <div style="background:var(--surface);border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:14px;">
                     <div class="price-row" style="font-weight:600;">${ratingLine}</div>
-                    <div class="price-row">${r.priceRange || ''}${r.avgPrice ? ' · $' + Math.round(r.avgPrice) + ' per person' : ''}</div>
+                    <div class="price-row">${escapeHtml(r.priceRange || '')}${r.avgPrice ? ' · $' + Math.round(r.avgPrice) + ' per person' : ''}</div>
                     <div class="price-row">${checkins.toLocaleString()} check-in${checkins === 1 ? '' : 's'}${r.checkins && n ? ' · ' + r.checkins.toLocaleString() + ' all-time' : ''}</div>
                     <div class="price-row" style="margin-top:8px;">${r.cuisine.map(c => `<span class="cuisine-tag">${c}</span>`).join('')}</div>
-                    ${r.description ? `<div class="price-row" style="margin-top:10px;color:var(--text-light);">${r.description}</div>` : ''}
+                    ${r.description ? `<div class="price-row" style="margin-top:10px;color:var(--text-light);">${escapeHtml(r.description)}</div>` : ''}
                     ${r.acceptsBtc ? '<div class="price-row" style="margin-top:10px;"><span class="btc-badge">₿</span> <b style="color:var(--text-dark);">Accepts Bitcoin</b> — you can pay with sats</div>' : ''}
-                    ${r.website && r.website !== '#' ? `<a href="${r.website}" target="_blank" rel="noopener" class="btn-secondary" style="display:inline-block;text-decoration:none;margin-top:12px;">Visit website ↗</a>` : ''}
+                    ${r.website && r.website !== '#' ? `<a href="${escapeHtml(safeUrl(r.website))}" target="_blank" rel="noopener" class="btn-secondary" style="display:inline-block;text-decoration:none;margin-top:12px;">Visit website ↗</a>` : ''}
                 </div>
 
-                <button class="submit-btn" style="width:100%;" onclick="writeReviewForRestaurant('${r.id}')">✏️ Write a Review</button>
+                <button class="submit-btn" style="width:100%;" onclick="writeReviewForRestaurant(${escAttrJs(r.id)})">✏️ Write a Review</button>
 
                 <h3 style="margin:18px 0 4px;font-size:15px;">Reviews (${n || checkins})</h3>
                 ${reviewsHtml}
@@ -2149,11 +2273,11 @@
 
         function venueCardHtml(r) {
             return `
-                <div class="restaurant-card" onclick="openRestaurant('${r.id}')">
-                    <img class="restaurant-photo" src="${r.photo}" alt="${r.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22><rect fill=%22%23eee%22 width=%22400%22 height=%22180%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2224%22>No Photo</text></svg>'">
+                <div class="restaurant-card" onclick="openRestaurant(${escAttrJs(r.id)})">
+                    <img class="restaurant-photo" src="${escapeHtml(safeUrl(r.photo))}" alt="${escapeHtml(r.name)}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22><rect fill=%22%23eee%22 width=%22400%22 height=%22180%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2224%22>No Photo</text></svg>'">
                     <div class="restaurant-info">
-                        <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
-                        <div class="price-row">📍 ${[r.neighborhood, r.city].filter(Boolean).join(', ')}</div>
+                        <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                        <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
                         <div class="scores-row">
                             <div class="score-item">
                                 <span class="score-label">TASTE</span>
@@ -2169,7 +2293,7 @@
                             </div>
                         </div>
                         <div class="rating-stars">${'★'.repeat(Math.floor(r.totalRating))}${'☆'.repeat(5 - Math.floor(r.totalRating))} ${r.totalRating.toFixed(1)}/5</div>
-                        <div class="price-row">${r.priceRange} / $${r.avgPrice} per person</div>
+                        <div class="price-row">${escapeHtml(r.priceRange)} / $${r.avgPrice} per person</div>
                         <div class="stats-row">${r.checkins.toLocaleString()} reviews | ${r.checkins.toLocaleString()} check-ins</div>
                         <div class="cuisine-tags">
                             <span class="cuisine-tag" style="background:#fff1f0;color:var(--primary-red)">${catLabel(r)}</span>
@@ -2218,7 +2342,7 @@
                 const initials = r.user.substring(0, 2).toUpperCase();
                 const photosHtml = r.photos && r.photos.length > 0 ? `
                     <div class="review-photos">
-                        ${r.photos.slice(0, 3).map(p => `<img class="review-photo" src="${p}" onclick="window.open('${p}', '_blank')">`).join('')}
+                        ${r.photos.slice(0, 3).map(p => `<img class="review-photo" src="${escapeHtml(safeUrl(p))}" onclick="window.open(${escAttrJs(safeUrl(p))}, '_blank')">`).join('')}
                     </div>
                 ` : '';
                 const isLong = r.text.length > 150;
@@ -2227,8 +2351,8 @@
                     <div class="review-card">
                         <div class="review-header">
                             <div class="reviewer-info">
-                                <div class="reviewer-avatar">${initials}</div>
-                                <div class="reviewer-name">${r.user}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}</div>
+                                <div class="reviewer-avatar">${escapeHtml(initials)}</div>
+                                <div class="reviewer-name">${escapeHtml(r.user)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}</div>
                             </div>
                             <div class="review-scores">
                                 <span>TASTE ${r.taste.toFixed(1)}</span>
@@ -2241,12 +2365,12 @@
                             <span class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
                         </div>
                         ${photosHtml}
-                        <div class="review-text ${isLong ? 'truncated' : ''}" id="text-${r.id}">${r.text}</div>
-                        ${isLong ? '<div class="read-more" onclick="toggleReadMore(\'' + r.id + '\')">Read more</div>' : ''}
+                        <div class="review-text ${isLong ? 'truncated' : ''}" id="text-${escapeHtml(r.id)}">${escapeHtml(r.text)}</div>
+                        ${isLong ? '<div class="read-more" onclick="toggleReadMore(' + escAttrJs(r.id) + ')">Read more</div>' : ''}
                         <div class="review-actions">
                             <button class="action-btn">👍 ${r.likes}</button>
                             <button class="action-btn">💬 ${r.comments}</button>
-                            <button class="action-btn" onclick="openZapReview('${r.id}')" style="color:#ff9900;font-weight:600;">⚡ Zap ${r.zaps.toLocaleString()} sats</button>
+                            <button class="action-btn" onclick="openZapReview(${escAttrJs(r.id)})" style="color:#ff9900;font-weight:600;">⚡ Zap ${r.zaps.toLocaleString()} sats</button>
                         </div>
                     </div>
                 `;
@@ -2346,7 +2470,7 @@
             const hasSat = !!fxRates.r.BTC;
             const chips = document.getElementById('fxChips');
             chips.innerHTML = FX_ORDER.filter(c => c !== 'SATS' || hasSat).map(c =>
-                `<span class="fx-chip${c === fxBase ? ' active' : ''}" onclick="setFxBase('${c}')">${c === 'SATS' ? '⚡ sats' : c + ' ' + FX_SYM[c]}</span>`
+                `<span class="fx-chip${c === fxBase ? ' active' : ''}" onclick="setFxBase(${escAttrJs(c)})">${c === 'SATS' ? '⚡ sats' : c + ' ' + FX_SYM[c]}</span>`
             ).join('');
             const list = document.getElementById('fxList');
             const base = (fxBase === 'SATS' && !hasSat) ? 'USD' : fxBase;
@@ -2490,11 +2614,11 @@
                 container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><div>No restaurants found</div></div>';
             } else {
                 container.innerHTML = results.map(r => `
-                    <div class="restaurant-card" onclick="openRestaurant('${r.id}')">
+                    <div class="restaurant-card" onclick="openRestaurant(${escAttrJs(r.id)})">
                         <div class="restaurant-info">
-                            <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
-                            <div class="price-row">📍 ${[r.neighborhood, r.city].filter(Boolean).join(', ')}</div>
-                            <div class="price-row">${r.priceRange} | ${r.cuisine.join(', ')}</div>
+                            <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                            <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
+                            <div class="price-row">${escapeHtml(r.priceRange)} | ${escapeHtml(r.cuisine.join(', '))}</div>
                             <div class="scores-row">
                                 <span class="score-value">TASTE ${r.avgTaste.toFixed(1)}</span>
                                 <span class="score-value">ENVIRON ${r.avgEnviron.toFixed(1)}</span>
@@ -2518,15 +2642,13 @@
         function initRelays() {
             const saved = localStorage.getItem('nostr_relays');
             if (saved) {
-                try {
-                    configuredRelays = JSON.parse(saved);
-                    if (configuredRelays.length === 0) {
-                        configuredRelays = [...DEFAULT_RELAYS];
-                    }
-                } catch (e) {
-                    configuredRelays = [...DEFAULT_RELAYS];
+                let parsed = null;
+                try { parsed = JSON.parse(saved); } catch (e) { parsed = null; }
+                if (Array.isArray(parsed)) {
+                    configuredRelays = parsed.filter(u => typeof u === 'string' && /^wss?:\/\//i.test(u.trim())).map(u => u.trim());
                 }
-            } else {
+            }
+            if (!configuredRelays || configuredRelays.length === 0) {
                 configuredRelays = [...DEFAULT_RELAYS];
             }
             console.log('Initialized relays:', configuredRelays);
@@ -2575,7 +2697,7 @@
                     pool.get(configuredRelays, { kinds: [0], authors: [pubkey] }),
                     new Promise((_, rej) => setTimeout(() => rej(new Error('relays timed out')), 9000))
                 ]);
-                if (event && event.content) {
+                if (event && event.content && event.pubkey === pubkey && window.NostrTools && NostrTools.verifyEvent(event)) {
                     const metadata = JSON.parse(event.content);
                     lastProfileIssue = null;
                     return {
@@ -2614,7 +2736,7 @@
                 const avatarEl = document.getElementById('profileAvatar');
                 if (avatarUrl) {
                     avatarEl.textContent = '';
-                    avatarEl.innerHTML = `<img src="${avatarUrl}" alt="${displayName}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                    avatarEl.innerHTML = `<img src="${escapeHtml(safeUrl(avatarUrl))}" alt="${escapeHtml(displayName)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
                 } else {
                     avatarEl.textContent = shortPubkey.toUpperCase();
                 }
@@ -2625,15 +2747,15 @@
                 // Show lightning address if available
                 let lightningHtml = '';
                 if (lightningAddr) {
-                    lightningHtml = `<div style="font-size:12px;color:#666;margin-top:4px;">⚡ ${lightningAddr}</div>`;
+                    lightningHtml = `<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">⚡ ${escapeHtml(lightningAddr)}</div>`;
                 }
                 
                 const profileName = userProfile?.name || `User ${nostrPublicKey.substring(0, 8)}`;
                 const modeLabel = authMode === 'embedded' ? ' · in-app key' : (authMode === 'extension' ? ' · Alby' : '');
                 const issueLine = (!userProfile || !userProfile.name) && lastProfileIssue
-                    ? `<div style="font-size:12px;color:#a06a00;margin-top:8px;">${lastProfileIssue}</div>`
+                    ? `<div style="font-size:12px;color:#a06a00;margin-top:8px;">${escapeHtml(lastProfileIssue)}</div>`
                     : '';
-                document.getElementById('profileLoginStatus').innerHTML = `<div class="connected-badge">✓ Connected as ${profileName}${modeLabel}</div>${lightningHtml}${issueLine}<div class="btn-row"><button class="logout-btn" onclick="openProfileModal()" style="background:#fff;color:var(--primary-red);border:1px solid var(--primary-red);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">✏️ Edit profile</button><button class="logout-btn" onclick="refreshProfile()" title="Fetch profile from relays" style="background:#fff;color:#666;border:1px solid #ccc;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">⟳ Refresh</button><button class="logout-btn" onclick="disconnectNostr()" style="background:#666;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">Sign out</button></div>`;
+                document.getElementById('profileLoginStatus').innerHTML = `<div class="connected-badge">✓ Connected as ${escapeHtml(profileName)}${modeLabel}</div>${lightningHtml}${issueLine}<div class="btn-row"><button class="logout-btn" onclick="openProfileModal()" style="background:var(--surface);color:var(--primary-red);border:1px solid var(--primary-red);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">✏️ Edit profile</button><button class="logout-btn" onclick="refreshProfile()" title="Fetch profile from relays" style="background:var(--surface);color:var(--text-muted);border:1px solid var(--border);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">⟳ Refresh</button><button class="logout-btn" onclick="disconnectNostr()" style="background:#666;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">Sign out</button></div>`;
                 renderAddRestaurantStatus();
                 
                 const userReviews = reviews.filter(r => r.userPubkey === nostrPublicKey);
@@ -2649,12 +2771,12 @@
                     userAddedContainer.innerHTML = '<div class="empty-state"><div>No restaurants added yet</div></div>';
                 } else {
                     userAddedContainer.innerHTML = userRestaurants.map(r => `
-                        <div class="restaurant-card" onclick="openRestaurant('${r.id}')">
-                            <img class="restaurant-photo" src="${r.photo}" alt="${r.name}" style="height: 120px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 120%22><rect fill=%22%23eee%22 width=%22400%22 height=%22120%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2218%22>No Photo</text></svg>'">
+                        <div class="restaurant-card" onclick="openRestaurant(${escAttrJs(r.id)})">
+                            <img class="restaurant-photo" src="${escapeHtml(safeUrl(r.photo))}" alt="${escapeHtml(r.name)}" style="height: 120px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 120%22><rect fill=%22%23eee%22 width=%22400%22 height=%22120%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2218%22>No Photo</text></svg>'">
                             <div class="restaurant-info">
-                                <div class="restaurant-name">${r.name}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + r.imported + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
-                                <div class="price-row">📍 ${[r.neighborhood, r.city].filter(Boolean).join(', ')}</div>
-                                <div class="price-row">${r.priceRange} | ${r.cuisine.join(', ')}</div>
+                                <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                                <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
+                                <div class="price-row">${escapeHtml(r.priceRange)} | ${escapeHtml(r.cuisine.join(', '))}</div>
                             </div>
                         </div>
                     `).join('');
@@ -2674,7 +2796,7 @@
         // Add Restaurant
         async function addRestaurant() {
             if (!nostrPublicKey) {
-                alert('Please connect your Nostr wallet first');
+                toast('Please connect your Nostr wallet first');
                 return;
             }
 
@@ -2690,7 +2812,7 @@
             const acceptsBtc = document.getElementById('addRestaurantAcceptsBtc').checked;
 
             if (!name || !neighborhood || !city || !cuisineInput) {
-                alert('Please fill in all required fields (Name, Neighborhood, City, Cuisine)');
+                toast('Please fill in all required fields (Name, Neighborhood, City, Cuisine)');
                 return;
             }
 
@@ -2753,7 +2875,7 @@
             } catch (e) {
                 pubMsg = 'Restaurant added locally — could not publish: ' + e.message;
             }
-            alert(pubMsg);
+            toast(pubMsg);
         }
 
         // Nostr Integration
@@ -2834,7 +2956,7 @@
         }
 
         function openProfileModal(showNudge) {
-            if (!nostrPublicKey) { alert('Connect or create an identity first.'); return; }
+            if (!nostrPublicKey) { toast('Connect or create an identity first.'); return; }
             document.getElementById('profileSetupNudge').style.display = showNudge ? 'block' : 'none';
             document.getElementById('profileNameInput').value = userProfile?.name || '';
             document.getElementById('profilePictureInput').value = userProfile?.picture || '';
@@ -2848,7 +2970,7 @@
 
         // Publish kind-0 metadata (name / picture / about) so relays know who you are
         async function saveProfile() {
-            if (!nostrPublicKey) { alert('Connect or create an identity first.'); return; }
+            if (!nostrPublicKey) { toast('Connect or create an identity first.'); return; }
             const name = document.getElementById('profileNameInput').value.trim();
             const picture = document.getElementById('profilePictureInput').value.trim();
             const about = document.getElementById('profileAboutInput').value.trim();
@@ -2867,18 +2989,18 @@
                 if (typeof renderSettings === 'function') renderSettings();
                 hideProfileModal();
                 if (okCount > 0) {
-                    alert(`Profile published to ${okCount} relay${okCount === 1 ? '' : 's'} ✓`);
+                    toast(`Profile published to ${okCount} relay${okCount === 1 ? '' : 's'} ✓`);
                 } else {
-                    alert('Profile saved locally — relays unreachable (check Settings → Relays).');
+                    toast('Profile saved locally — relays unreachable (check Settings → Relays).');
                 }
             } catch (e) {
-                alert('Failed to save profile: ' + e.message);
+                toast('Failed to save profile: ' + e.message);
             }
         }
 
         async function connectNostr() {
             if (!window.nostr) {
-                alert('No Nostr extension found. Install Alby (https://getalby.com) — or tap "Create free identity" to make one right here.');
+                toast('No Nostr extension found. Install Alby (https://getalby.com) — or tap "Create free identity" to make one right here.');
                 return;
             }
             try {
@@ -2890,16 +3012,16 @@
                 updateReviewLoginStatus();
                 if (typeof renderSettings === 'function') renderSettings();
                 const profileName = userProfile?.name ? userProfile.name : 'your Nostr account';
-                alert(`Connected to ${profileName} via Alby ✓`);
+                toast(`Connected to ${profileName} via Alby ✓`);
             } catch (e) {
-                alert('Connection cancelled or failed: ' + e.message);
+                toast('Connection cancelled or failed: ' + e.message);
             }
         }
 
         // Create a brand-new Nostr identity right in the app (no extension, no login)
         async function createIdentity() {
             if (typeof NostrTools === 'undefined' || !NostrTools.generateSecretKey) {
-                alert('The signing library did not load (are you offline?). Reload with an internet connection and try again.');
+                toast('The signing library did not load (are you offline?). Reload with an internet connection and try again.');
                 return;
             }
             try {
@@ -2916,7 +3038,7 @@
                 }).catch(() => {});
                 showBackup(nsecDisplay(embeddedNsec));
             } catch (e) {
-                alert('Failed to create identity: ' + e.message);
+                toast('Failed to create identity: ' + e.message);
             }
         }
 
@@ -2940,7 +3062,7 @@
         async function importIdentity() {
             const input = document.getElementById('importKeyInput');
             const raw = (input.value || '').trim();
-            if (!raw) { alert('Paste your nsec1… private key (or 64-char hex) first.'); return; }
+            if (!raw) { toast('Paste your nsec1… private key (or 64-char hex) first.'); return; }
             try {
                 let secBytes;
                 if (raw.startsWith('nsec1')) {
@@ -2965,10 +3087,10 @@
                 updateReviewLoginStatus();
                 if (typeof renderSettings === 'function') renderSettings();
                 input.value = '';
-                alert('Identity imported ✓');
+                toast('Identity imported ✓');
                 fetchProfile(pubkey).then(p => { if (p) { userProfile = p; persistAuth(); updateProfile(); } }).catch(() => {});
             } catch (e) {
-                alert('Import failed: ' + e.message);
+                toast('Import failed: ' + e.message);
             }
         }
 
@@ -2996,6 +3118,7 @@
         function decodeReviewEvent(ev) {
             // Map a stored kind-1985 event back onto the app's review shape.
             try {
+                if (!window.NostrTools || !NostrTools.verifyEvent(ev)) return null;
                 const tag = (name) => (ev.tags || []).find(t => t[0] === name);
                 const tagVal = (name, cls) => (ev.tags || []).filter(t =>
                     t[0] === 'l' && t[2] === cls).map(t => parseFloat(t[1]))[0];
@@ -3012,7 +3135,7 @@
                     id: 'nostr-' + ev.id,
                     eventId: ev.id,
                     restaurantId,
-                    user: 'User ' + ev.pubkey.substring(0, 8),
+                    user: shortNpub(ev.pubkey),
                     userPubkey: ev.pubkey,
                     lud16: (tag('zap') || [])[1] || null,
                     taste, environ, service, price,
@@ -3042,6 +3165,7 @@
                     } catch (e) {}
                 };
                 ws.onerror = finish;
+                ws.onclose = finish;
             })));
         }
 
@@ -3074,14 +3198,7 @@
             for (const rev of live) {
                 reviews.unshift(rev); added++;
                 const rest = restaurants.find(r => r.id === rev.restaurantId);
-                if (rest) {
-                    const all = reviews.filter(r => r.restaurantId === rev.restaurantId);
-                    rest.avgTaste = all.reduce((s, r) => s + r.taste, 0) / all.length;
-                    rest.avgEnviron = all.reduce((s, r) => s + r.environ, 0) / all.length;
-                    rest.avgService = all.reduce((s, r) => s + r.service, 0) / all.length;
-                    rest.avgPrice = all.reduce((s, r) => s + r.price, 0) / all.length;
-                    rest.checkins = all.length;
-                }
+                if (rest) recomputeVenueScores(rest);
             }
             renderRestaurants();
             renderReviews();
@@ -3131,6 +3248,7 @@
 
         async function publishVenueRegistry(rest) {
             const signed = await signWithActiveIdentity(venueEventTemplate(rest));
+            if (signed) { _venueKeys.set(nostrPublicKey + '|' + rest.id, signed.created_at); _seenEventIds.add(signed.id); }
             const results = await publishToRelays(signed, configuredRelays);
             return results.filter(r => r.ok).length;
         }
@@ -3138,6 +3256,7 @@
         function decodeVenueEvent(ev) {
             // Map a stored kind-30023 registry event back onto the app's restaurant shape.
             try {
+                if (!window.NostrTools || !NostrTools.verifyEvent(ev)) return null;
                 if (ev.kind !== VENUE_KIND) return null;
                 const dTag = (ev.tags || []).find(t => t[0] === 'd');
                 if (!dTag || !dTag[1]) return null;
@@ -3194,7 +3313,8 @@
             for (const v of venues) {
                 const existing = restaurants.find(r => r.id === v.id);
                 if (existing) {
-                    Object.assign(existing, v); // registry update keeps computed scores
+                    const keep = { avgTaste: existing.avgTaste, avgEnviron: existing.avgEnviron, avgService: existing.avgService, avgPrice: existing.avgPrice, totalRating: existing.totalRating, checkins: existing.checkins, reviews: existing.reviews };
+                    Object.assign(existing, v, keep); // registry update must NOT clobber computed scores // registry update keeps computed scores
                 } else {
                     restaurants.push(v);
                     added++;
@@ -3240,6 +3360,7 @@
         function decodeImportedVenueEvent(ev, source) {
             // Map an external app's kind-30402 listing onto GrubSeal's venue shape.
             try {
+                if (!window.NostrTools || !NostrTools.verifyEvent(ev)) return null;
                 if (ev.kind !== IMPORTED_VENUE_KIND) return null;
                 const tags = ev.tags || [];
                 const val = (name) => (tags.find(t => t[0] === name) || [])[1] || '';
@@ -3336,6 +3457,7 @@
                     } catch (e) {}
                 };
                 ws.onerror = () => finish(false, 'connection error');
+                    ws.onclose = () => finish(false, 'connection closed');
             })));
             const okCount = results.filter(r => r.ok).length;
             console.log(`Published to ${okCount}/${relays.length} relays`, results);
@@ -3366,9 +3488,9 @@
             }
         }
         function copyNpub() {
-            if (!nostrPublicKey) { alert('No identity yet — create one first.'); return; }
+            if (!nostrPublicKey) { toast('No identity yet — create one first.'); return; }
             copyText(npubDisplay(nostrPublicKey));
-            alert('Public key (npub) copied ✓');
+            toast('Public key (npub) copied ✓');
         }
         function revealSecretKey() {
             const box = document.getElementById('settingsNsec');
@@ -3382,9 +3504,9 @@
             box.style.display = hidden ? 'block' : 'none';
         }
         function copySecretKey() {
-            if (!embeddedNsec) { alert('No in-app key — if you used Alby, the key stays in the extension.'); return; }
+            if (!embeddedNsec) { toast('No in-app key — if you used Alby, the key stays in the extension.'); return; }
             copyText(nsecDisplay(embeddedNsec));
-            alert('Private key copied — store it in your keychain / password manager 🔑');
+            toast('Private key copied — store it in your keychain / password manager 🔑');
         }
 
         // ===== Backup modal =====
@@ -3406,7 +3528,7 @@
         function copyNewSecret() {
             if (!pendingBackupSecret) return;
             copyText(pendingBackupSecret);
-            alert('Private key copied — save it somewhere safe now 🔑');
+            toast('Private key copied — save it somewhere safe now 🔑');
         }
 
         // ===== Settings page =====
@@ -3435,9 +3557,9 @@
             const albyBtn = window.nostr ? '<button class="btn-secondary" onclick="connectNostr()" style="flex:1;">Connect Alby</button>' : '';
             return '<div class="cta-banner">'
                 + '<div style="font-weight:600;margin-bottom:6px;">✨ No login needed</div>'
-                + '<div style="margin-bottom:10px;color:#555;">Create a free Nostr identity right here — your key stays on this device, and you can back it up anytime in Settings.</div>'
+                + '<div style="margin-bottom:10px;color:var(--text-muted);">Create a free Nostr identity right here — your key stays on this device, and you can back it up anytime in Settings.</div>'
                 + '<div class="btn-row"><button class="login-btn" onclick="createIdentity()" style="flex:1;">⚡ Create free identity</button>' + albyBtn + '</div>'
-                + '<div style="margin-top:8px;font-size:12px;color:#999;">Already have a key? Import it in Settings.</div>'
+                + '<div style="margin-top:8px;font-size:12px;color:var(--text-muted);">Already have a key? Import it in Settings.</div>'
                 + '</div>';
         }
 
@@ -3477,12 +3599,12 @@
             }
             
             container.innerHTML = configuredRelays.map((relay, index) => `
-                <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: white; border-radius: 6px; margin-bottom: 6px; border: 1px solid #eee;">
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--surface); border-radius: 6px; margin-bottom: 6px; border: 1px solid var(--border);">
                     <div style="display: flex; align-items: center; gap: 8px;">
                         <span style="font-size: 12px; color: var(--text-muted);">#${index + 1}</span>
-                        <span style="font-size: 13px; color: var(--text-dark); word-break: break-all;">${relay}</span>
+                        <span style="font-size: 13px; color: var(--text-dark); word-break: break-all;">${escapeHtml(relay)}</span>
                     </div>
-                    <button onclick="handleRemoveRelay('${relay}')" style="background: #ff4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">Remove</button>
+                    <button onclick="handleRemoveRelay(${escAttrJs(relay)})" style="background: #ff4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">Remove</button>
                 </div>
             `).join('');
         }
@@ -3492,7 +3614,7 @@
             const url = input.value.trim();
             
             if (!url) {
-                alert('Please enter a relay URL');
+                toast('Please enter a relay URL');
                 return;
             }
             
@@ -3500,9 +3622,9 @@
             if (result.success) {
                 input.value = '';
                 renderRelayList();
-                alert(`Relay added: ${url}`);
+                toast(`Relay added: ${url}`);
             } else {
-                alert(result.error);
+                toast(result.error);
             }
         }
         
@@ -3510,9 +3632,9 @@
             const result = removeRelay(url);
             if (result.success) {
                 renderRelayList();
-                alert(`Relay removed: ${url}`);
+                toast(`Relay removed: ${url}`);
             } else {
-                alert(result.error);
+                toast(result.error);
             }
         }
 
@@ -3530,7 +3652,7 @@
 
         async function submitReview() {
             if (!nostrPublicKey) {
-                alert('Please connect your Nostr wallet first');
+                toast('Please connect your Nostr wallet first');
                 navigateTo('profile');
                 return;
             }
@@ -3543,8 +3665,17 @@
             const text = document.getElementById('reviewText').value;
             const photoInput = document.getElementById('photoUrls').value;
 
-            if (!restaurantId || !taste || !environ || !service || !price || !text) {
-                alert('Please fill in all required fields');
+            const scoreOk = v => typeof v === 'number' && isFinite(v) && v >= 1 && v <= 10;
+            if (!restaurantId || !scoreOk(taste) || !scoreOk(environ) || !scoreOk(service)) {
+                toast('Pick a restaurant and enter TASTE/ENVIRON/SERVICE scores from 1 to 10.', 'error');
+                return;
+            }
+            if (!(price > 0) || !isFinite(price)) {
+                toast('Enter a valid price per person (greater than 0).', 'error');
+                return;
+            }
+            if (!text) {
+                toast('Please write a short review.', 'error');
                 return;
             }
 
@@ -3563,7 +3694,7 @@
                         ['l', service.toString(), 'com.proofofeat.service'],
                         ['L', 'com.proofofeat.price'],
                         ['l', price.toString(), 'com.proofofeat.price'],
-                        ['a', `30023:${nostrPublicKey}:${restaurantId}`]
+                        ['a', `${VENUE_KIND}:${(restaurants.find(r => r.id === restaurantId) || {}).authorPubkey || nostrPublicKey}:${restaurantId}`]
                     ],
                     content: text
                 };
@@ -3582,9 +3713,10 @@
                 
                 // Add to local state
                 const newReview = {
-                    id: 'review-' + Date.now(),
+                    id: 'nostr-' + signedEvent.id,
+                    eventId: signedEvent.id,
                     restaurantId,
-                    user: `User ${nostrPublicKey.substring(0, 8)}`,
+                    user: shortNpub(nostrPublicKey),
                     userPubkey: nostrPublicKey,
                     lud16: userProfile?.lud16 || null,
                     taste,
@@ -3601,19 +3733,13 @@
                 };
 
                 reviews.unshift(newReview);
+                _seenEventIds.add(signedEvent.id);
                 
                 // Update restaurant averages
                 const restaurant = restaurants.find(r => r.id === restaurantId);
-                if (restaurant) {
-                    const restReviews = reviews.filter(r => r.restaurantId === restaurantId);
-                    restaurant.avgTaste = restReviews.reduce((sum, r) => sum + r.taste, 0) / restReviews.length;
-                    restaurant.avgEnviron = restReviews.reduce((sum, r) => sum + r.environ, 0) / restReviews.length;
-                    restaurant.avgService = restReviews.reduce((sum, r) => sum + r.service, 0) / restReviews.length;
-                    restaurant.avgPrice = restReviews.reduce((sum, r) => sum + r.price, 0) / restReviews.length;
-                    restaurant.checkins = restReviews.length;
-                }
+                if (restaurant) recomputeVenueScores(restaurant);
 
-                alert(publishMsg);
+                toast(publishMsg);
                 renderRestaurants();
                 renderReviews();
                 populateRestaurantSelect();
@@ -3629,7 +3755,7 @@
                 document.getElementById('photoUrls').value = '';
 
             } catch (e) {
-                alert('Failed to submit review: ' + e.message);
+                toast('Failed to submit review: ' + e.message);
             }
         }
 
@@ -3649,7 +3775,7 @@
 
         function openZapReview(reviewId) {
             zapTargetReview = reviews.find(x => x.id === reviewId) || null;
-            if (!zapTargetReview) { alert('Review not found'); return; }
+            if (!zapTargetReview) { toast('Review not found'); return; }
             document.getElementById('zapReviewerName').textContent = zapTargetReview.user;
             const addr = zapTargetReview.lud16 || null;
             const status = document.getElementById('zapStatus');
@@ -3717,9 +3843,9 @@
 
         function copyZapAddress() {
             const addr = zapTargetReview && zapTargetReview.lud16;
-            if (!addr) { alert('No Lightning address to copy'); return; }
+            if (!addr) { toast('No Lightning address to copy'); return; }
             copyText(addr);
-            alert('Lightning address copied: ' + addr);
+            toast('Lightning address copied: ' + addr);
         }
     </script>
 </body>
