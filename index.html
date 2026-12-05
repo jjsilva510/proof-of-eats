@@ -530,7 +530,7 @@
         /* Forms */
         .form-container {
             padding: 16px;
-            max-width: 640px;
+            max-width: 760px;
             margin: 0 auto;
         }
 
@@ -584,6 +584,12 @@
             font-weight: 600;
             cursor: pointer;
         }
+        /* Input + action button sharing one row: input grows, button stays content-sized.
+           .form-input/.submit-btn are width:100% for stacked forms, which starves the
+           input inside a flex row — override here. */
+        .row-action { display: flex; gap: 8px; align-items: stretch; }
+        .row-action .form-input { flex: 1 1 auto; min-width: 0; width: auto; }
+        .row-action .submit-btn { flex: 0 0 auto; width: auto; padding: 10px 18px; }
 
         .submit-btn:disabled {
             background: #ccc;
@@ -1019,6 +1025,9 @@
                 margin: 0 auto;
             }
             #experienceList { max-width: 760px; margin: 0 auto; }
+            /* Desktop: center the rail tiles so the row sits over the feed
+               (the shell is wider than the 760px content column). */
+            .menu-tiles { justify-content: center; }
             .venue-card .restaurant-photo { height: 170px; }
             .venue-card .restaurant-name { font-size: 15px; }
             
@@ -1036,6 +1045,31 @@
             #reviewList .review-card {
                 margin: 12px 0;
             }
+        }
+
+        /* Empty states span the full grid row, never sit in column 1 */
+        .empty-state { grid-column: 1 / -1; }
+
+        /* ≥1000px: 3-column venue grid + 2-column reviews — start filling the shell */
+        @media (min-width: 1000px) {
+            #restaurantList, #experienceList { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1100px; }
+            #reviewList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 1100px; }
+            #reviewList .review-card { margin: 0; }
+        }
+
+        /* ≥1300px: 4 columns — use the full 1200px shell, minimal white space */
+        @media (min-width: 1300px) {
+            #restaurantList, #experienceList { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1168px; }
+            #reviewList { max-width: 1168px; }
+            .venue-card .restaurant-photo { height: 150px; }
+        }
+
+        /* ≥1600px (full-screen laptop): widen the shell itself to 1440 */
+        @media (min-width: 1600px) {
+            body, .header, .search-container, .sort-container { max-width: 1440px; }
+            #restaurantList, #experienceList { max-width: 1408px; }
+            #reviewList { max-width: 1408px; }
+            .venue-card .restaurant-photo { height: 165px; }
         }
 
         /* Settings / identity */
@@ -1336,6 +1370,13 @@
         [data-theme="dark"] .badge { background: var(--surface-2); color: var(--text-light); }
         [data-theme="dark"] .key-box { background: var(--surface-2); color: var(--text-dark); }
         [data-theme="dark"] .submit-btn:disabled { background: #444; }
+        @media (min-width: 641px) {
+            /* Desktop: the shell is wider than the 760px content column, so
+               space-between scatters the category chips ~180px apart. Center
+               them so the row sits over the feed column. (Must come after the
+               base .cat-strip rule or the cascade discards it.) */
+            .cat-strip { justify-content: center; gap: 36px; }
+        }
         [data-theme="dark"] .cat-icon { border-color: rgba(255,255,255,0.08); }
         [data-theme="dark"] .cat-item[data-cat="all"] .cat-icon { background: #3a2424; }
         [data-theme="dark"] .cat-item[data-cat="food"] .cat-icon { background: #3a2e1a; }
@@ -1676,18 +1717,18 @@
                 <h3>Relays</h3>
                 <div class="sub">Where your check-ins &amp; reviews are published and read. Other Nostr clients see the same relays.</div>
                 <div id="relayList" style="margin-bottom: 12px;"></div>
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" class="form-input" id="newRelayUrl" placeholder="wss://relay.example.com" style="flex: 1;">
-                    <button class="submit-btn" onclick="handleAddRelay()" style="padding: 10px 16px;">Add</button>
+                <div class="row-action">
+                    <input type="text" class="form-input" id="newRelayUrl" placeholder="wss://relay.example.com">
+                    <button class="submit-btn" onclick="handleAddRelay()">Add</button>
                 </div>
             </div>
 
             <div class="settings-card">
                 <h3>Media uploads</h3>
                 <div class="sub">Review videos &amp; photos are stored on a NIP-96 file server and referenced by URL in your signed events — the media never lives on a GrubSeal server. Default: nostr.build (free, up to 20MB per file).</div>
-                <div style="display: flex; gap: 8px; margin-top: 8px;">
-                    <input type="text" class="form-input" id="mediaServerInput" placeholder="https://nostr.build" style="flex: 1;">
-                    <button class="submit-btn" onclick="saveMediaServer()" style="padding: 10px 16px;">Save</button>
+                <div class="row-action" style="margin-top: 8px;">
+                    <input type="text" class="form-input" id="mediaServerInput" placeholder="https://nostr.build">
+                    <button class="submit-btn" onclick="saveMediaServer()">Save</button>
                 </div>
             </div>
         </div>
@@ -2691,7 +2732,7 @@
             _mediaSets[setId] = items;
             const tiles = items.slice(0, 4).map((m, i) => m.type === 'video'
                 ? `<div class="review-photo video-thumb" onclick="openLightboxSet(${escAttrJs(setId)}, ${i})">${m.thumb && safeUrl(m.thumb) ? `<img src="${escapeHtml(safeUrl(m.thumb))}" alt="Video from ${escapeHtml(rev.user || 'reviewer')}">` : `<video src="${escapeHtml(safeUrl(m.url))}" muted playsinline preload="metadata"></video>`}<span class="thumb-play">\u25b6</span></div>`
-                : `<img class="review-photo" src="${escapeHtml(safeUrl(m.url))}" alt="Photo from ${escapeHtml(rev.user || 'reviewer')}" loading="lazy" onclick="openLightboxSet(${escAttrJs(setId)}, ${i})">`).join('');
+                : `<img class="review-photo" src="${escapeHtml(safeUrl(m.url))}" alt="Photo from ${escapeHtml(rev.user || 'reviewer')}" loading="lazy" onerror="this.onerror=null;this.src='${NO_PHOTO_CARD}'" onclick="openLightboxSet(${escAttrJs(setId)}, ${i})">`).join('');
             const more = items.length > 4 ? `<div class="review-photo more-tile">+${items.length - 4}</div>` : '';
             return `<div class="review-photos">${tiles}${more}</div>`;
         }
@@ -2712,7 +2753,7 @@
                 const open = `onclick="openLightboxSet(${escAttrJs(setId)}, ${i})"`;
                 return m.type === 'video'
                     ? `<div class="hero-slide" ${open}><video src="${escapeHtml(safeUrl(m.url))}"${m.thumb ? ` poster="${escapeHtml(safeUrl(m.thumb))}"` : ''} muted loop playsinline webkit-playsinline preload="metadata"${i === 0 ? ' autoplay' : ''}></video><span class="thumb-play">\u25b6</span></div>`
-                    : `<div class="hero-slide" ${open}><img src="${escapeHtml(safeUrl(m.url))}" alt="${escapeHtml(r.name)}" loading="${i === 0 ? 'eager' : 'lazy'}"></div>`;
+                    : `<div class="hero-slide" ${open}><img src="${escapeHtml(safeUrl(m.url))}" alt="${escapeHtml(r.name)}" loading="${i === 0 ? 'eager' : 'lazy'}" onerror="this.onerror=null;this.src='${noPhoto}'"></div>`;
             }).join('');
             const dots = items.length > 1 ? `<div class="hero-dots">${items.map((m, i) => `<span class="hdot${i === 0 ? ' on' : ''}"></span>`).join('')}</div>` : '';
             return `<div class="hero-carousel"><div class="hero-track" onscroll="heroTrackScroll(this)">${slides}</div>${dots}</div>`;
@@ -4202,11 +4243,11 @@
             
             container.innerHTML = configuredRelays.map((relay, index) => `
                 <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--surface); border-radius: 6px; margin-bottom: 6px; border: 1px solid var(--border);">
-                    <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;">
                         <span style="font-size: 12px; color: var(--text-muted);">#${index + 1}</span>
-                        <span style="font-size: 13px; color: var(--text-dark); word-break: break-all;">${escapeHtml(relay)}</span>
+                        <span title="${escapeHtml(relay)}" style="font-size: 13px; color: var(--text-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(relay)}</span>
                     </div>
-                    <button onclick="handleRemoveRelay(${escAttrJs(relay)})" style="background: #ff4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">Remove</button>
+                    <button onclick="handleRemoveRelay(${escAttrJs(relay)})" style="flex: 0 0 auto; background: #ff4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">Remove</button>
                 </div>
             `).join('');
         }
