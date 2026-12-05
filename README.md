@@ -30,6 +30,7 @@ NIP-23 article firehose within hours. Events published before this tag existed a
     ["t", "<category>"],          // food | cafe | bar | ...
     ["t", "<cuisine>", ...],      // repeated per cuisine
     ["image", "<photo url>"],
+    ["video", "<cover video url>", "<poster url>"],
     ["web", "<website>"],
     ["location", "<address, neighborhood, city>"]
   ],
@@ -49,7 +50,8 @@ NIP-23 article firehose within hours. Events published before this tag existed a
     ["l", "7.0", "com.proofofeat.environment"],
     ["l", "8.0", "com.proofofeat.service"],
     ["l", "32",  "com.proofofeat.price"],        // $ per person
-    ["image", "<url>", ...],                     // optional
+    ["image", "<url>", ...],                     // optional photos
+    ["video", "<url>", "<poster-url>"],          // optional videos (poster = thumbnail frame)
     ["zap", "<lud16>"]                           // optional, reviewer's LN address
   ],
   "content": "<review text>"
@@ -57,6 +59,23 @@ NIP-23 article firehose within hours. Events published before this tag existed a
 ```
 
 > These formats are homemade and stable through beta validation; a public NIP will be written only after real users prove the model. (The `com.proofofeat.*` class strings are protocol identifiers baked into published events — renaming them is a format decision, not a copy fix.)
+
+### Review media — NIP-96 uploads (video-first; owner decision 2026-12-05)
+
+Videos and photos attach to reviews and venues. The composer uploads each file to a
+**NIP-96 file storage server** (default `https://nostr.build`, configurable in
+Settings → Media uploads), authenticated with a short-lived **NIP-98 kind-27235** event
+signed by the active identity, then references the returned URL in the event tags above —
+media never lives on a GrubSeal server. Photos are downscaled client-side (≤1568px JPEG)
+and videos get an auto-captured first-frame poster before upload. nostr.build's free tier
+caps files at 20MB; its upload response carries `nip94_event.tags` (`url`/`m`/`thumb`)
+while spec-shaped servers answer with `file.url` — the client parses both.
+
+UI: venue cards that have video open a **TikTok-style vertical reels feed** (venue info at
+the bottom, swipe ⇅ between venues, sound/venue-page/review rail); venue detail pages get
+an **Instagram-style horizontal media carousel** plus a full-screen lightbox (swipe ⇄
+between every photo and video). `app/demo-media/` holds small generated demo clips with
+DEMO burned into the frame so the experience is explorable before real uploads exist.
 
 ### Venue import — kind `30402` (READ-ONLY interop, nothing stored by us)
 

@@ -1346,7 +1346,53 @@
         [data-theme="dark"] #zapStatus { color: #e0a040 !important; }
         .theme-toggle { background: rgba(255,255,255,0.18); border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s; }
         .theme-toggle:hover { background: rgba(255,255,255,0.32); }
-        #toastWrap { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 400; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: max-content; max-width: 92vw; }
+        /* ===== Video-first media: card badges, reels feed, lightbox, hero carousel ===== */
+        .card-thumb { position: relative; display: block; }
+        .thumb-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,0.55); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; pointer-events: none; }
+        .card-play { width: 38px; height: 38px; font-size: 14px; }
+        .reels-overlay { position: fixed; inset: 0; background: #000; z-index: 440; display: none; }
+        .reels-overlay.active { display: block; }
+        .reels-track { height: 100vh; height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; }
+        .reel-slide { position: relative; height: 100vh; height: 100dvh; scroll-snap-align: start; display: flex; align-items: center; justify-content: center; background: #000; overflow: hidden; }
+        .reel-video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+        .reel-top { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: linear-gradient(180deg, rgba(0,0,0,0.55), transparent); z-index: 2; }
+        .reel-x { background: rgba(0,0,0,0.45); border: none; color: #fff; font-size: 16px; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; }
+        .reel-count { color: rgba(255,255,255,0.85); font-size: 12px; font-weight: 600; }
+        .reel-side { position: absolute; right: 10px; bottom: 150px; display: flex; flex-direction: column; gap: 14px; z-index: 2; }
+        .reel-btn { background: rgba(0,0,0,0.45); border: none; color: #fff; font-size: 18px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .reel-info { position: absolute; left: 0; right: 56px; bottom: 0; padding: 40px 14px 18px; background: linear-gradient(0deg, rgba(0,0,0,0.78), transparent); color: #fff; z-index: 2; cursor: pointer; }
+        .reel-name { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+        .reel-meta { font-size: 12.5px; color: rgba(255,255,255,0.85); margin-bottom: 5px; }
+        .reel-quote { font-size: 12.5px; color: rgba(255,255,255,0.92); line-height: 1.4; margin-bottom: 5px; }
+        .reel-hint { font-size: 11px; color: rgba(255,255,255,0.55); }
+        .lightbox-overlay { position: fixed; inset: 0; background: #000; z-index: 450; display: none; flex-direction: column; }
+        .lightbox-overlay.active { display: flex; }
+        .lightbox-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; color: rgba(255,255,255,0.85); font-size: 12px; font-weight: 600; }
+        .lightbox-track { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+        .lightbox-item { min-width: 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; }
+        .lightbox-item img, .lightbox-item video { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .lightbox-dots { display: flex; justify-content: center; gap: 5px; padding: 8px 0 2px; }
+        .hdot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); }
+        .hdot.on { background: #fff; }
+        .lightbox-cap { color: rgba(255,255,255,0.9); font-size: 13px; line-height: 1.45; padding: 6px 16px 16px; text-align: center; min-height: 20px; }
+        .hero-carousel { position: relative; width: 100%; height: 100%; z-index: 0; }
+        .hero-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .hero-track::-webkit-scrollbar { display: none; }
+        .hero-slide { position: relative; min-width: 100%; height: 100%; scroll-snap-align: start; cursor: pointer; }
+        .hero-slide img, .hero-slide video { width: 100%; height: 100%; display: block; object-fit: cover; }
+        .hero-dots { position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; pointer-events: none; z-index: 2; }
+        .detail-hero-back { z-index: 3; }
+        .detail-hero-info { z-index: 2; }
+        .media-previews { display: flex; flex-wrap: wrap; gap: 8px; }
+        .media-prev { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; background: #111; }
+        .media-prev img, .media-prev video { width: 100%; height: 100%; object-fit: cover; }
+        .media-x { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; cursor: pointer; z-index: 2; }
+        .media-size { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.55); color: #fff; font-size: 10px; text-align: center; }
+        .media-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+        .review-photo.video-thumb { position: relative; cursor: pointer; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #111; }
+        .review-photo.video-thumb img, .review-photo.video-thumb video { width: 100%; height: 100%; object-fit: cover; }
+        .review-photo.more-tile { display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.65); color: #fff; font-weight: 700; font-size: 15px; }
+        #toastWrap { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 600; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: max-content; max-width: 92vw; }
         .toast { background: #222; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; line-height: 1.4; box-shadow: 0 4px 16px rgba(0,0,0,0.35); opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .25s; max-width: 92vw; text-align: center; }
         .toast.show { opacity: 1; transform: translateY(0); }
         .toast.error { background: #b3261e; }
@@ -1404,6 +1450,7 @@
     <!-- Conveyor-belt option rail (always visible, swipe/scroll sideways) -->
     <div class="view-toolbar" id="viewToolbar">
         <div class="menu-tiles" id="menuTiles">
+            <div class="tile" onclick="openReels()"><span class="t-ico">🎬</span>Reels</div>
             <div class="tile" onclick="openMapModal()"><span class="t-ico">🗺️</span>Map</div>
             <div class="tile" onclick="openFxModal()"><span class="t-ico">💱</span>Exchange Rate</div>
             <div class="tile" onclick="openFilters()"><span class="t-ico">⚙️</span>Filters</div>
@@ -1471,8 +1518,19 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Photo URLs (up to 3, comma separated)</label>
-                <input type="text" class="form-input" id="photoUrls" placeholder="https://..., https://...">
+                <label class="form-label">Media — <b>video first</b> 🎥 (clips get way more eyes)</label>
+                <div class="btn-row" style="margin-bottom:8px;">
+                    <button type="button" class="submit-btn" style="flex:1;" onclick="mediaPick('video')">🎥 Add video</button>
+                    <button type="button" class="btn-secondary" style="flex:1;" onclick="mediaPick('image')">📷 Add photos</button>
+                </div>
+                <input type="file" id="mediaFileVideo" accept="video/*" style="display:none" onchange="onMediaFilesPicked(this, 'video')">
+                <input type="file" id="mediaFileImage" accept="image/*" multiple style="display:none" onchange="onMediaFilesPicked(this, 'image')">
+                <div id="mediaPreviews" class="media-previews"></div>
+                <div class="media-hint">Vertical clips shine in the Reels feed · video up to 20MB · photos auto-shrink before upload. Stored via NIP-96 (Settings → Media uploads).</div>
+                <details style="margin-top:8px;">
+                    <summary style="font-size:12px;color:var(--text-muted);cursor:pointer;">…or paste media URLs</summary>
+                    <input type="text" class="form-input" id="photoUrls" placeholder="https://….mp4, https://….jpg (comma separated)" style="margin-top:6px;">
+                </details>
             </div>
 
             <button class="submit-btn" id="submitReviewBtn" onclick="submitReview()">Submit Review</button>
@@ -1621,6 +1679,15 @@
                 <div style="display: flex; gap: 8px;">
                     <input type="text" class="form-input" id="newRelayUrl" placeholder="wss://relay.example.com" style="flex: 1;">
                     <button class="submit-btn" onclick="handleAddRelay()" style="padding: 10px 16px;">Add</button>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h3>Media uploads</h3>
+                <div class="sub">Review videos &amp; photos are stored on a NIP-96 file server and referenced by URL in your signed events — the media never lives on a GrubSeal server. Default: nostr.build (free, up to 20MB per file).</div>
+                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                    <input type="text" class="form-input" id="mediaServerInput" placeholder="https://nostr.build" style="flex: 1;">
+                    <button class="submit-btn" onclick="saveMediaServer()" style="padding: 10px 16px;">Save</button>
                 </div>
             </div>
         </div>
@@ -1780,6 +1847,22 @@
         </div>
     </div>
 
+    <!-- Reels: TikTok-style vertical video feed — venue video full-screen, info at bottom, swipe ⇅ for the next spot -->
+    <div class="reels-overlay" id="reelsOverlay">
+        <div class="reels-track" id="reelsTrack"></div>
+    </div>
+
+    <!-- Lightbox: Instagram-style full-screen media flip (swipe ⇄ between photos/videos) -->
+    <div class="lightbox-overlay" id="lightboxOverlay">
+        <div class="lightbox-top">
+            <span id="lightboxCount"></span>
+            <button class="reel-x" onclick="closeLightbox()">✕</button>
+        </div>
+        <div class="lightbox-track" id="lightboxTrack"></div>
+        <div class="lightbox-dots" id="lightboxDots"></div>
+        <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+
     <div id="toastWrap"></div>
 
     <!-- Bottom Navigation -->
@@ -1918,11 +2001,15 @@
         }
 
         // Demo Data
+        // Demo clips: small labeled vertical videos generated for the reels/gallery demo.
+        const DEMO_MEDIA = (typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && location.origin && location.origin !== 'null' ? location.origin : '') + '/demo-media/';
         const demoRestaurants = [
             {
                 id: 'old-beijing-noodles',
                 name: 'Old Beijing Noodles',
                 photo: 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=400',
+                video: DEMO_MEDIA + 'old-beijing-noodles.mp4',
+                videoPoster: DEMO_MEDIA + 'old-beijing-noodles.jpg',
                 cuisine: ['Chinese', 'Noodles'],
                 category: 'food',
                 priceRange: '$$',
@@ -1944,6 +2031,8 @@
                 id: 'shu-hotpot',
                 name: 'Shu Hotpot',
                 photo: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=400',
+                video: DEMO_MEDIA + 'shu-hotpot.mp4',
+                videoPoster: DEMO_MEDIA + 'shu-hotpot.jpg',
                 cuisine: ['Sichuan', 'Hotpot'],
                 category: 'food',
                 priceRange: '$$$',
@@ -1965,6 +2054,8 @@
                 id: 'green-veg',
                 name: 'Green Veg',
                 photo: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400',
+                video: DEMO_MEDIA + 'green-veg.mp4',
+                videoPoster: DEMO_MEDIA + 'green-veg.jpg',
                 cuisine: ['Vegetarian', 'Fusion'],
                 priceRange: '$$',
                 location: 'Brooklyn, NY',
@@ -1985,6 +2076,8 @@
                 id: 'hidden-barrel',
                 name: 'The Hidden Barrel',
                 photo: 'https://images.unsplash.com/photo-1514933808959-dc5037f0f984?w=400',
+                video: DEMO_MEDIA + 'hidden-barrel.mp4',
+                videoPoster: DEMO_MEDIA + 'hidden-barrel.jpg',
                 cuisine: ['Cocktails', 'Whiskey', 'Live Jazz'],
                 category: 'bars',
                 priceRange: '$$',
@@ -2006,6 +2099,8 @@
                 id: 'gilded-room',
                 name: 'The Gilded Room',
                 photo: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400',
+                video: DEMO_MEDIA + 'gilded-room.mp4',
+                videoPoster: DEMO_MEDIA + 'gilded-room.jpg',
                 cuisine: ['Tasting Menu', 'Fine Dining'],
                 category: 'luxury',
                 priceRange: '$$$$',
@@ -2079,6 +2174,7 @@
                 rating: 4,
                 text: 'The hand-pulled noodles are incredible! Perfect chewiness and the broth is rich and flavorful. Service was quick and friendly. Only downside is the space is a bit cramped during lunch rush.',
                 photos: ['https://images.unsplash.com/photo-1552611052-33e04de081de?w=200'],
+                videos: [{ url: DEMO_MEDIA + 'old-beijing-noodles.mp4', thumb: DEMO_MEDIA + 'old-beijing-noodles.jpg' }],
                 timestamp: Date.now() - 3 * 3600 * 1000,
                 likes: 42,
                 comments: 8,
@@ -2100,6 +2196,7 @@
                     'https://images.unsplash.com/photo-1541696490-8744a5dc022a?w=200',
                     'https://images.unsplash.com/photo-1511910896891-19302f67462e?w=200'
                 ],
+                videos: [{ url: DEMO_MEDIA + 'shu-hotpot.mp4', thumb: DEMO_MEDIA + 'shu-hotpot.jpg' }],
                 timestamp: Date.now() - 24 * 3600 * 1000,
                 likes: 128,
                 comments: 23,
@@ -2117,6 +2214,7 @@
                 rating: 4,
                 text: 'Beautiful presentation and creative flavor combinations. The mushroom Wellington is a must-try. Atmosphere is perfect for date night.',
                 photos: ['https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200'],
+                videos: [{ url: DEMO_MEDIA + 'green-veg.mp4', thumb: DEMO_MEDIA + 'green-veg.jpg' }],
                 timestamp: Date.now() - 48 * 3600 * 1000,
                 likes: 67,
                 comments: 12,
@@ -2237,9 +2335,7 @@
                 ? `<div class="empty-state"><div class="empty-state-icon">📝</div><div>No reviews yet — be the first to review this spot</div></div>`
                 : reviewsFor.map(rev => {
                     const initials = (rev.user || '?').substring(0, 2).toUpperCase();
-                    const photosHtml = rev.photos && rev.photos.length > 0
-                        ? `<div class="review-photos">${rev.photos.slice(0, 3).map(p => `<img class="review-photo" src="${escapeHtml(safeUrl(p))}" onclick="window.open(${escAttrJs(safeUrl(p))}, '_blank')">`).join('')}</div>`
-                        : '';
+                    const photosHtml = reviewThumbsHtml(rev, 'rev-' + rev.id);
                     return `<div class="review-card" style="margin-top:10px;">
                         <div class="review-header">
                             <div class="reviewer-info">
@@ -2261,7 +2357,7 @@
             el.innerHTML = `
                 <div class="detail-hero" style="margin-top:8px;">
                     <button class="detail-hero-back" onclick="goBackFromRestaurant()">← Back</button>
-                    <img src="${escapeHtml(safeUrl(r.photo || ''))}" alt="${escapeHtml(r.name)}" onerror="this.onerror=null;this.src='${noPhoto}'">
+                    ${detailHeroMediaHtml(r, reviewsFor, noPhoto)}
                     <div class="detail-hero-info">
                         <div class="detail-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="detail-loc">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
@@ -2291,6 +2387,450 @@
             `;
         }
 
+        // ===== Media engine (owner decision 2026-12-05: VIDEO-FIRST) =====
+        // Review media uploads go to a NIP-96 file server (default nostr.build,
+        // configurable in Settings), authenticated with a short-lived NIP-98
+        // kind-27235 event signed by the active identity (embedded or NIP-07).
+        // Wire format: kind 1985 gains ['video', url, posterUrl] tags next to the
+        // existing ['image', url]; kind 30023 venues gain video/videoPoster fields.
+        const NIP96_DEFAULT_SERVER = 'https://nostr.build';
+        const LS_MEDIA_SERVER = 'grubseal_media_server';
+        const MAX_VIDEO_BYTES = 20 * 1024 * 1024; // nostr.build free-tier cap
+        const NO_PHOTO_CARD = "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22><rect fill=%22%23eee%22 width=%22400%22 height=%22180%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2224%22>No Photo</text></svg>";
+        let mediaServerUrl = NIP96_DEFAULT_SERVER;
+        try { mediaServerUrl = localStorage.getItem(LS_MEDIA_SERVER) || NIP96_DEFAULT_SERVER; } catch (e) { }
+        const _nip96ApiCache = {};
+
+        async function nip96ApiUrl(server) {
+            // NIP-96 discovery: final-spec path first, then the older draft path
+            // (nostr.build serves the draft path). Verified live 2026-12-05.
+            if (_nip96ApiCache[server]) return _nip96ApiCache[server];
+            const bases = [server + '/.well-known/nip96.json', server + '/.well-known/nostr/nip96.json'];
+            for (const u of bases) {
+                try {
+                    const res = await fetch(u);
+                    if (!res.ok) continue;
+                    const j = await res.json();
+                    if (j && j.api_url) { _nip96ApiCache[server] = j.api_url; return j.api_url; }
+                } catch (e) { /* try next well-known path */ }
+            }
+            throw new Error('media server ' + server + ' has no NIP-96 API (Settings → Media uploads)');
+        }
+
+        function b64Ascii(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin);
+        }
+
+        function parseNip96Response(j) {
+            // nostr.build answers with nip94_event.tags; spec-shaped servers answer
+            // with file.url. Accept both so any NIP-96 server works.
+            let url = '', mime = '', thumb = '';
+            if (j && j.file && j.file.url) { url = j.file.url; mime = j.file.mime || ''; }
+            const tags = (j && j.nip94_event && j.nip94_event.tags) || [];
+            const tv = (n) => { const t = tags.find(x => x[0] === n); return t ? String(t[1] || '') : ''; };
+            if (!url) url = tv('url');
+            if (!mime) mime = tv('m');
+            thumb = tv('thumb') || tv('image') || (j && j.metadata && j.metadata.thumbnail) || '';
+            return { url, mime, thumb };
+        }
+
+        async function nip96Upload(blob, filename, mime) {
+            const apiUrl = await nip96ApiUrl(mediaServerUrl);
+            const signed = await signWithActiveIdentity({
+                kind: 27235, created_at: Math.floor(Date.now() / 1000),
+                tags: [['u', apiUrl], ['method', 'POST']],
+                content: 'GrubSeal media upload'
+            });
+            const fd = new FormData();
+            fd.append('file', blob, filename || 'file');
+            fd.append('caption', 'GrubSeal review media');
+            fd.append('size', 'infinite');
+            return await new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', apiUrl);
+                xhr.setRequestHeader('Authorization', 'Nostr ' + b64Ascii(JSON.stringify(signed)));
+                xhr.timeout = 180000;
+                xhr.onload = () => {
+                    let j = null;
+                    try { j = JSON.parse(xhr.responseText); } catch (e) { }
+                    if ((xhr.status === 200 || xhr.status === 201) && j && j.status === 'success') {
+                        const parsed = parseNip96Response(j);
+                        if (parsed.url) { resolve(parsed); return; }
+                    }
+                    if (j && j.status === 'processing') { reject(new Error('server is still processing the file — try again in a moment')); return; }
+                    reject(new Error((j && (j.message || j.error)) || ('upload failed (HTTP ' + xhr.status + ')')));
+                };
+                xhr.onerror = () => reject(new Error('upload network error'));
+                xhr.ontimeout = () => reject(new Error('upload timed out'));
+                xhr.send(fd);
+            });
+        }
+
+        async function downscaleImageFile(file, maxDim, quality) {
+            // Phones make 12MP+ photos; shrink before upload so clips stay under
+            // free-tier caps and load fast in the feed.
+            maxDim = maxDim || 1568; quality = quality || 0.85;
+            try {
+                const bmp = await createImageBitmap(file);
+                const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+                const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = w; canvas.height = h;
+                canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
+                const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', quality));
+                if (blob) return blob;
+            } catch (e) { /* fall through: upload the original file */ }
+            return file;
+        }
+
+        async function captureVideoPoster(file) {
+            // Best-effort first-frame JPEG used as card poster + <video poster>.
+            return await new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const v = document.createElement('video');
+                v.muted = true; v.playsInline = true; v.preload = 'auto';
+                let settled = false;
+                const finish = (fn, arg) => { if (!settled) { settled = true; URL.revokeObjectURL(url); fn(arg); } };
+                const timer = setTimeout(() => finish(reject, new Error('poster capture timeout')), 15000);
+                v.onerror = () => { clearTimeout(timer); finish(reject, new Error('cannot decode video for poster')); };
+                v.onloadeddata = () => { try { v.currentTime = Math.min(1, (v.duration || 2) * 0.1); } catch (e) { } };
+                v.onseeked = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = v.videoWidth || 480; canvas.height = v.videoHeight || 854;
+                        canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
+                        canvas.toBlob(b => { clearTimeout(timer); if (b) finish(resolve, b); else finish(reject, new Error('poster encode failed')); }, 'image/jpeg', 0.8);
+                    } catch (e) { clearTimeout(timer); finish(reject, e); }
+                };
+                v.src = url;
+            });
+        }
+
+        function mediaKindFromUrl(u) { return /\.(mp4|m4v|webm|mov|ogv)(\?|#|$)/i.test(String(u || '')) ? 'video' : 'image'; }
+
+        function reviewMediaList(rev) {
+            // Unified media list: videos first (video-first product), then photos.
+            const vids = (rev.videos || []).map(v => ({ type: 'video', url: (v && v.url) || v, thumb: (v && v.thumb) || '' }));
+            const pics = (rev.photos || []).map(u => ({ type: 'image', url: u, thumb: '' }));
+            return vids.concat(pics).filter(m => safeUrl(m.url));
+        }
+
+        function venueVideoOf(r) {
+            // Cover video wins; otherwise the newest review video for this venue.
+            if (r && safeUrl(r.video)) return { url: r.video, thumb: safeUrl(r.videoPoster || r.videoThumb || ''), review: null };
+            const revs = reviews.filter(x => x.restaurantId === (r && r.id));
+            for (const rev of revs) {
+                const v = (rev.videos || []).find(x => safeUrl((x && x.url) || x));
+                if (v) return { url: v.url || v, thumb: safeUrl(v.thumb || ''), review: rev };
+            }
+            return null;
+        }
+
+        function cardThumbHtml(r, vv) {
+            // Card picture is the video poster when one exists (tap opens the reels
+            // feed); poster-less videos render as <video preload=metadata> so the
+            // browser paints the first frame. Photo venues keep the old <img>.
+            const badge = vv ? '<span class="thumb-play card-play">\u25b6</span>' : '';
+            if (vv && vv.thumb) return `<div class="card-thumb">${badge}<img class="restaurant-photo" src="${escapeHtml(safeUrl(vv.thumb))}" alt="${escapeHtml(r.name)}" loading="lazy" onerror="this.onerror=null;this.src='${NO_PHOTO_CARD}'"></div>`;
+            if (vv) return `<div class="card-thumb">${badge}<video class="restaurant-photo" src="${escapeHtml(safeUrl(vv.url))}" muted loop playsinline webkit-playsinline preload="metadata"></video></div>`;
+            return `<img class="restaurant-photo" src="${escapeHtml(safeUrl(r.photo))}" alt="${escapeHtml(r.name)}" onerror="this.onerror=null;this.src='${NO_PHOTO_CARD}'">`;
+        }
+
+        function openVenueSmart(venueId) {
+            // Jeffrey's flow (2026-12-05): clicking a venue WITH video drops you
+            // straight into the vertical video feed with the venue info at the
+            // bottom; venues without video open the classic detail page.
+            const r = restaurants.find(x => x.id === venueId);
+            if (r && venueVideoOf(r)) { openReels(venueId); return; }
+            openRestaurant(venueId);
+        }
+
+        // --- Reels: TikTok-style vertical video feed ---
+        let reelsItems = [];
+
+        function buildReelsItems(startVenueId) {
+            const list = [];
+            for (const r of restaurants) {
+                const v = venueVideoOf(r);
+                if (v) list.push({ venue: r, video: v });
+            }
+            list.sort((a, b) => (b.venue.totalRating || 0) - (a.venue.totalRating || 0));
+            if (startVenueId) {
+                const i = list.findIndex(x => x.venue.id === startVenueId);
+                if (i > 0) list.unshift(list.splice(i, 1)[0]);
+            }
+            return list;
+        }
+
+        function reelSlideHtml(it, i) {
+            const r = it.venue, v = it.video;
+            const poster = v.thumb ? ` poster="${escapeHtml(safeUrl(v.thumb))}"` : '';
+            const quote = v.review && v.review.text ? `<div class="reel-quote">\u201c${escapeHtml(String(v.review.text).slice(0, 90))}\u201d \u2014 ${escapeHtml(v.review.user || '')}</div>` : '';
+            return `<div class="reel-slide" data-idx="${i}">
+                <video class="reel-video" src="${escapeHtml(safeUrl(v.url))}"${poster} muted loop playsinline webkit-playsinline preload="none" onclick="reelTapVideo(this)"></video>
+                <div class="reel-top">
+                    <button class="reel-x" onclick="closeReels()">\u2715</button>
+                    <span class="reel-count">${i + 1} / ${reelsItems.length}</span>
+                </div>
+                <div class="reel-side">
+                    <button class="reel-btn" onclick="reelToggleSound(this, ${i})" title="Sound">\ud83d\udd07</button>
+                    <button class="reel-btn" onclick="reelOpenVenue(${i})" title="Venue page">\ud83d\udcc4</button>
+                    <button class="reel-btn" onclick="reelReview(${i})" title="Review this spot">\u270f\ufe0f</button>
+                </div>
+                <div class="reel-info" onclick="reelOpenVenue(${i})">
+                    <div class="reel-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">\u20bf</span>' : ''}</div>
+                    <div class="reel-meta">${'\u2605'.repeat(starCount(r.totalRating))} ${(r.totalRating || 0).toFixed(1)}/5 \u00b7 \ud83d\udccd ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))} \u00b7 ${escapeHtml(r.priceRange || '')}</div>
+                    ${quote}
+                    <div class="reel-hint">Tap for full page \u00b7 swipe up for the next spot</div>
+                </div>
+            </div>`;
+        }
+
+        function openReels(venueId) {
+            reelsItems = buildReelsItems(venueId);
+            if (!reelsItems.length) { toast('No venue videos yet \u2014 be the first to post one! \ud83c\udfa5'); return; }
+            const track = document.getElementById('reelsTrack');
+            track.innerHTML = reelsItems.map((it, i) => reelSlideHtml(it, i)).join('');
+            document.getElementById('reelsOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            track.scrollTop = 0;
+            setupReelsScroll(track);
+            activateReel(track, 0);
+        }
+
+        function closeReels() {
+            const track = document.getElementById('reelsTrack');
+            track.onscroll = null;
+            track.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) { } });
+            track.innerHTML = ''; // free the video elements
+            document.getElementById('reelsOverlay').classList.remove('active');
+            if (!document.getElementById('lightboxOverlay').classList.contains('active')) document.body.style.overflow = '';
+        }
+
+        function setupReelsScroll(track) {
+            // Scroll-end activation (debounced) instead of IntersectionObserver:
+            // deterministic even when the browser throttles rendering callbacks.
+            track.onscroll = () => {
+                clearTimeout(track._reelT);
+                track._reelT = setTimeout(() => {
+                    const i = Math.round(track.scrollTop / Math.max(1, track.clientHeight));
+                    activateReel(track, i);
+                }, 140);
+            };
+        }
+
+        function activateReel(track, i) {
+            const slides = track.querySelectorAll('.reel-slide');
+            slides.forEach((s, k) => {
+                const v = s.querySelector('video');
+                if (!v) return;
+                if (k === i) {
+                    if (v.preload === 'none') v.preload = 'metadata';
+                    v.play().catch(() => { });
+                } else {
+                    v.pause();
+                }
+            });
+            const nxt = slides[i + 1] && slides[i + 1].querySelector('video');
+            if (nxt && nxt.preload === 'none') nxt.preload = 'metadata'; // warm the next slide
+        }
+
+        function reelTapVideo(el) { if (el.paused) { el.play().catch(() => { }); } else { el.pause(); } }
+
+        function reelToggleSound(btn, i) {
+            const slide = document.querySelectorAll('#reelsTrack .reel-slide')[i];
+            const v = slide && slide.querySelector('video');
+            if (!v) return;
+            v.muted = !v.muted;
+            btn.textContent = v.muted ? '\ud83d\udd07' : '\ud83d\udd0a';
+            if (!v.muted) v.play().catch(() => { });
+        }
+
+        function reelOpenVenue(i) {
+            const it = reelsItems[i];
+            if (!it) return;
+            closeReels();
+            openRestaurant(it.venue.id);
+        }
+
+        function reelReview(i) {
+            const it = reelsItems[i];
+            if (!it) return;
+            closeReels();
+            writeReviewForRestaurant(it.venue.id);
+        }
+
+        // --- Lightbox: Instagram-style full-screen media flip ---
+        let lightboxItems = [];
+        const _mediaSets = {}; // set id -> [{type,url,thumb,caption}] captured at render time
+
+        function reviewThumbsHtml(rev, setId) {
+            // Replaces the old window.open photo strip: thumbs open the lightbox.
+            const items = reviewMediaList(rev).map(m => ({ type: m.type, url: m.url, thumb: m.thumb, caption: (rev.user || '') + ': ' + String(rev.text || '').slice(0, 120) }));
+            if (!items.length) return '';
+            _mediaSets[setId] = items;
+            const tiles = items.slice(0, 4).map((m, i) => m.type === 'video'
+                ? `<div class="review-photo video-thumb" onclick="openLightboxSet(${escAttrJs(setId)}, ${i})">${m.thumb && safeUrl(m.thumb) ? `<img src="${escapeHtml(safeUrl(m.thumb))}" alt="Video from ${escapeHtml(rev.user || 'reviewer')}">` : `<video src="${escapeHtml(safeUrl(m.url))}" muted playsinline preload="metadata"></video>`}<span class="thumb-play">\u25b6</span></div>`
+                : `<img class="review-photo" src="${escapeHtml(safeUrl(m.url))}" alt="Photo from ${escapeHtml(rev.user || 'reviewer')}" loading="lazy" onclick="openLightboxSet(${escAttrJs(setId)}, ${i})">`).join('');
+            const more = items.length > 4 ? `<div class="review-photo more-tile">+${items.length - 4}</div>` : '';
+            return `<div class="review-photos">${tiles}${more}</div>`;
+        }
+
+        function detailHeroMediaHtml(r, reviewsFor, noPhoto) {
+            // Hero becomes an Instagram-style flip strip: venue video first, then
+            // venue photo, then every review's media. Tap opens the lightbox.
+            const items = [];
+            if (safeUrl(r.video)) items.push({ type: 'video', url: r.video, thumb: safeUrl(r.videoPoster || ''), caption: r.name });
+            if (safeUrl(r.photo)) items.push({ type: 'image', url: r.photo, thumb: '', caption: r.name });
+            for (const rev of (reviewsFor || [])) {
+                for (const m of reviewMediaList(rev)) items.push({ type: m.type, url: m.url, thumb: m.thumb, caption: (rev.user || '') + ': ' + String(rev.text || '').slice(0, 120) });
+            }
+            if (!items.length) return `<img src="${escapeHtml(safeUrl(r.photo || ''))}" alt="${escapeHtml(r.name)}" onerror="this.onerror=null;this.src='${noPhoto}'">`;
+            const setId = 'hero-' + r.id;
+            _mediaSets[setId] = items;
+            const slides = items.map((m, i) => {
+                const open = `onclick="openLightboxSet(${escAttrJs(setId)}, ${i})"`;
+                return m.type === 'video'
+                    ? `<div class="hero-slide" ${open}><video src="${escapeHtml(safeUrl(m.url))}"${m.thumb ? ` poster="${escapeHtml(safeUrl(m.thumb))}"` : ''} muted loop playsinline webkit-playsinline preload="metadata"${i === 0 ? ' autoplay' : ''}></video><span class="thumb-play">\u25b6</span></div>`
+                    : `<div class="hero-slide" ${open}><img src="${escapeHtml(safeUrl(m.url))}" alt="${escapeHtml(r.name)}" loading="${i === 0 ? 'eager' : 'lazy'}"></div>`;
+            }).join('');
+            const dots = items.length > 1 ? `<div class="hero-dots">${items.map((m, i) => `<span class="hdot${i === 0 ? ' on' : ''}"></span>`).join('')}</div>` : '';
+            return `<div class="hero-carousel"><div class="hero-track" onscroll="heroTrackScroll(this)">${slides}</div>${dots}</div>`;
+        }
+
+        function heroTrackScroll(el) {
+            const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+            el.parentElement.querySelectorAll('.hdot').forEach((d, k) => d.classList.toggle('on', k === i));
+            el.querySelectorAll('.hero-slide video').forEach((v, k) => {
+                if (k === i) { if (v.muted) v.play().catch(() => { }); } else { v.pause(); }
+            });
+        }
+
+        function openLightboxSet(setId, index) {
+            const items = _mediaSets[setId];
+            if (items && items.length) openLightbox(items, index || 0);
+        }
+
+        function openLightbox(items, index) {
+            lightboxItems = (items || []).filter(m => m && safeUrl(m.url));
+            if (!lightboxItems.length) return;
+            const track = document.getElementById('lightboxTrack');
+            track.innerHTML = lightboxItems.map(m => `<div class="lightbox-item">${m.type === 'video'
+                ? `<video src="${escapeHtml(safeUrl(m.url))}"${m.thumb && safeUrl(m.thumb) ? ` poster="${escapeHtml(safeUrl(m.thumb))}"` : ''} controls playsinline webkit-playsinline preload="metadata"></video>`
+                : `<img src="${escapeHtml(safeUrl(m.url))}" alt="">`}</div>`).join('');
+            document.getElementById('lightboxOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            const idx = Math.max(0, Math.min(lightboxItems.length - 1, index || 0));
+            track.onscroll = () => {
+                clearTimeout(track._lbT);
+                track._lbT = setTimeout(() => {
+                    const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+                    lightboxUpdate(i);
+                    track.querySelectorAll('video').forEach((vid, k) => {
+                        if (k !== i) { vid.pause(); return; }
+                        if (vid.paused) { const p = vid.play(); if (p && p.catch) p.catch(() => { }); }
+                    });
+                }, 120);
+            };
+            requestAnimationFrame(() => {
+                const slide = track.children[idx];
+                if (slide) track.scrollLeft = slide.offsetLeft;
+                lightboxUpdate(idx);
+                const v = slide && slide.querySelector('video');
+                if (v) {
+                    // Opened from a tap: try sound first, fall back to muted autoplay.
+                    v.muted = false;
+                    const p = v.play();
+                    if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => { }); });
+                }
+            });
+        }
+
+        function lightboxUpdate(i) {
+            const cap = document.getElementById('lightboxCap');
+            const cnt = document.getElementById('lightboxCount');
+            const dots = document.getElementById('lightboxDots');
+            if (cap) cap.textContent = (lightboxItems[i] && lightboxItems[i].caption) || '';
+            if (cnt) cnt.textContent = (i + 1) + ' / ' + lightboxItems.length;
+            if (dots) dots.innerHTML = lightboxItems.map((m, k) => `<span class="hdot${k === i ? ' on' : ''}"></span>`).join('');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightboxOverlay').classList.remove('active');
+            document.querySelectorAll('#lightboxTrack video').forEach(v => { try { v.pause(); } catch (e) { } });
+            if (!document.getElementById('reelsOverlay').classList.contains('active')) document.body.style.overflow = '';
+        }
+
+        // --- Review-form media picker (upload happens inside submitReview) ---
+        let pendingMedia = []; // [{kind:'video'|'image', file, objUrl}]
+        const MAX_ATTACH_PHOTOS = 4;
+
+        function mediaPick(kind) {
+            if (!nostrPublicKey) { toast('Create or import an identity first \u2014 uploads are signed with your key'); return; }
+            document.getElementById(kind === 'video' ? 'mediaFileVideo' : 'mediaFileImage').click();
+        }
+
+        function onMediaFilesPicked(input, kind) {
+            const files = Array.from(input.files || []);
+            for (const f of files) {
+                if (kind === 'video') {
+                    if (f.size > MAX_VIDEO_BYTES) { toast('"' + f.name + '" is ' + (f.size / 1048576).toFixed(1) + 'MB \u2014 the media server caps files at 20MB. Trim the clip and try again.', 'error'); continue; }
+                    pendingMedia.filter(m => m.kind === 'video').forEach(m => URL.revokeObjectURL(m.objUrl));
+                    pendingMedia = pendingMedia.filter(m => m.kind !== 'video'); // one video per review
+                } else if (pendingMedia.filter(m => m.kind === 'image').length >= MAX_ATTACH_PHOTOS) {
+                    toast('Up to ' + MAX_ATTACH_PHOTOS + ' photos per review', 'error');
+                    break;
+                }
+                pendingMedia.push({ kind, file: f, objUrl: URL.createObjectURL(f) });
+            }
+            input.value = '';
+            renderMediaPreviews();
+        }
+
+        function removePendingMedia(i) {
+            const m = pendingMedia[i];
+            if (m && m.objUrl) URL.revokeObjectURL(m.objUrl);
+            pendingMedia.splice(i, 1);
+            renderMediaPreviews();
+        }
+
+        function clearPendingMedia() {
+            pendingMedia.forEach(m => { if (m.objUrl) URL.revokeObjectURL(m.objUrl); });
+            pendingMedia = [];
+            renderMediaPreviews();
+        }
+
+        function renderMediaPreviews() {
+            const wrap = document.getElementById('mediaPreviews');
+            if (!wrap) return;
+            // objUrls are locally created from the user's own file pick (trusted,
+            // blob: scheme) — escapeHtml is enough here, safeUrl would strip them.
+            wrap.innerHTML = pendingMedia.map((m, i) => `<div class="media-prev">${m.kind === 'video'
+                ? `<video src="${escapeHtml(m.objUrl)}" muted playsinline preload="metadata"></video><span class="thumb-play">\u25b6</span>`
+                : `<img src="${escapeHtml(m.objUrl)}" alt="Selected photo">`}<button class="media-x" onclick="removePendingMedia(${i})">\u2715</button><span class="media-size">${(m.file.size / 1048576).toFixed(1)}MB</span></div>`).join('');
+        }
+
+        function saveMediaServer() {
+            const input = document.getElementById('mediaServerInput');
+            const v = String((input && input.value) || '').trim().replace(/\/+$/, '');
+            if (!/^https:\/\/[^\s]+$/i.test(v)) { toast('Enter the media server as https://\u2026', 'error'); return; }
+            mediaServerUrl = v;
+            try { localStorage.setItem(LS_MEDIA_SERVER, v); } catch (e) { }
+            toast('Media server saved: ' + v);
+        }
+
+        // ESC closes the topmost media overlay
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            const lb = document.getElementById('lightboxOverlay');
+            if (lb && lb.classList.contains('active')) { closeLightbox(); return; }
+            const rl = document.getElementById('reelsOverlay');
+            if (rl && rl.classList.contains('active')) closeReels();
+        });
+
         // Render Functions
         // ===== Discover feed: FOOD FIRST =====
         // The main grid is food. Non-food venues (experiences, nightlife, other)
@@ -2307,8 +2847,8 @@
 
         function venueCardHtml(r) {
             return `
-                <div class="restaurant-card venue-card" onclick="openRestaurant(${escAttrJs(r.id)})">
-                    <img class="restaurant-photo" src="${escapeHtml(safeUrl(r.photo))}" alt="${escapeHtml(r.name)}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22><rect fill=%22%23eee%22 width=%22400%22 height=%22180%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2224%22>No Photo</text></svg>'">
+                <div class="restaurant-card venue-card" onclick="openVenueSmart(${escAttrJs(r.id)})">
+                    ${cardThumbHtml(r, venueVideoOf(r))}
                     <div class="restaurant-info">
                         <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
@@ -2359,11 +2899,7 @@
             container.innerHTML = sorted.map(r => {
                 const timeAgo = getTimeAgo(r.timestamp);
                 const initials = r.user.substring(0, 2).toUpperCase();
-                const photosHtml = r.photos && r.photos.length > 0 ? `
-                    <div class="review-photos">
-                        ${r.photos.slice(0, 3).map(p => `<img class="review-photo" src="${escapeHtml(safeUrl(p))}" onclick="window.open(${escAttrJs(safeUrl(p))}, '_blank')">`).join('')}
-                    </div>
-                ` : '';
+                const photosHtml = reviewThumbsHtml(r, 'rev-' + r.id);
                 const isLong = r.text.length > 150;
 
                 return `
@@ -2568,7 +3104,7 @@
                 if (r.environ < currentFilter.environMin) return false;
                 if (r.service < currentFilter.serviceMin) return false;
                 if (r.price > currentFilter.priceMax) return false;
-                if (currentFilter.hasPhotosOnly && (!r.photos || r.photos.length === 0)) return false;
+                if (currentFilter.hasPhotosOnly && (!r.photos || r.photos.length === 0) && (!r.videos || r.videos.length === 0)) return false;
                 return true;
             });
         }
@@ -2633,7 +3169,7 @@
                 container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><div>No restaurants found</div></div>';
             } else {
                 container.innerHTML = results.map(r => `
-                    <div class="restaurant-card" onclick="openRestaurant(${escAttrJs(r.id)})">
+                    <div class="restaurant-card" onclick="openVenueSmart(${escAttrJs(r.id)})">
                         <div class="restaurant-info">
                             <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                             <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
@@ -2790,7 +3326,7 @@
                     userAddedContainer.innerHTML = '<div class="empty-state"><div>No restaurants added yet</div></div>';
                 } else {
                     userAddedContainer.innerHTML = userRestaurants.map(r => `
-                        <div class="restaurant-card" onclick="openRestaurant(${escAttrJs(r.id)})">
+                        <div class="restaurant-card" onclick="openVenueSmart(${escAttrJs(r.id)})">
                             <img class="restaurant-photo" src="${escapeHtml(safeUrl(r.photo))}" alt="${escapeHtml(r.name)}" style="height: 120px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 120%22><rect fill=%22%23eee%22 width=%22400%22 height=%22120%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2218%22>No Photo</text></svg>'">
                             <div class="restaurant-info">
                                 <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
@@ -3162,6 +3698,7 @@
                     rating: Math.round((taste + environ + service) / 3 / 2),
                     text: ev.content || '',
                     photos: (ev.tags || []).filter(t => t[0] === 'image').map(t => t[1]),
+                    videos: (ev.tags || []).filter(t => t[0] === 'video' && /^https?:\/\//i.test(t[1] || '')).map(t => ({ url: t[1], thumb: /^https?:\/\//i.test(t[2] || '') ? t[2] : '' })),
                     timestamp: (ev.created_at || 0) * 1000,
                     likes: 0, comments: 0, zaps: 0
                 };
@@ -3273,6 +3810,7 @@
             ];
             (rest.cuisine || []).forEach(c => tags.push(['t', c]));
             if (rest.photo) tags.push(['image', rest.photo]);
+            if (rest.video) tags.push(['video', rest.video, rest.videoPoster || '']);
             if (rest.website && rest.website !== '#') tags.push(['web', rest.website]);
             const loc = [rest.address, rest.neighborhood, rest.city].filter(Boolean).join(', ');
             if (loc) tags.push(['location', loc]);
@@ -3281,6 +3819,7 @@
                 location: rest.location || '', address: rest.address || '',
                 cuisine: rest.cuisine || [], category: rest.category || 'food',
                 priceRange: rest.priceRange || '$$', photo: rest.photo || '',
+                video: rest.video || '', videoPoster: rest.videoPoster || '',
                 description: rest.description || '', website: rest.website || '#',
                 acceptsBtc: !!rest.acceptsBtc
             };
@@ -3315,6 +3854,8 @@
                     category: data.category || 'food',
                     priceRange: data.priceRange || '$$',
                     photo: data.photo || '',
+                    video: data.video || ((ev.tags || []).find(t => t[0] === 'video') || [])[1] || '',
+                    videoPoster: data.videoPoster || '',
                     description: data.description || '',
                     website: data.website || '#',
                     acceptsBtc: !!data.acceptsBtc,
@@ -3575,6 +4116,8 @@
         // ===== Settings page =====
         function renderSettings() {
             renderRelayList();
+            const msi = document.getElementById('mediaServerInput');
+            if (msi && document.activeElement !== msi) msi.value = mediaServerUrl;
             const el = id => document.getElementById(id);
             if (!el('settingsIdentityName')) return;
             if (nostrPublicKey) {
@@ -3722,6 +4265,36 @@
 
             const photos = photoInput.split(',').map(url => url.trim()).filter(url => url);
 
+            // Video-first upload pass: NIP-96 (signed with the active identity).
+            // Any failure aborts the publish so a review never loses its media.
+            const btn = document.getElementById('submitReviewBtn');
+            const mediaTags = [];
+            try {
+                for (let mi = 0; mi < pendingMedia.length; mi++) {
+                    const m = pendingMedia[mi];
+                    if (btn) { btn.disabled = true; btn.textContent = `Uploading ${m.kind} ${mi + 1}/${pendingMedia.length}\u2026`; }
+                    if (m.kind === 'video') {
+                        let posterUrl = '';
+                        try {
+                            const poster = await captureVideoPoster(m.file);
+                            const pu = await nip96Upload(poster, 'poster.jpg', 'image/jpeg');
+                            posterUrl = pu.url || '';
+                        } catch (e2) { /* poster is best-effort */ }
+                        const up = await nip96Upload(m.file, String(m.file.name || 'video.mp4').replace(/[^\w.\-]+/g, '_'), m.file.type || 'video/mp4');
+                        mediaTags.push({ type: 'video', url: up.url, thumb: up.thumb || posterUrl });
+                    } else {
+                        const blob = await downscaleImageFile(m.file);
+                        const up = await nip96Upload(blob, 'photo.jpg', 'image/jpeg');
+                        mediaTags.push({ type: 'image', url: up.url, thumb: up.thumb || '' });
+                    }
+                }
+            } catch (e) {
+                if (btn) { btn.disabled = false; btn.textContent = 'Submit Review'; }
+                toast('Media upload failed: ' + e.message + ' \u2014 review NOT published, your text is kept.', 'error');
+                return;
+            }
+            photos.forEach(u => mediaTags.push({ type: mediaKindFromUrl(u), url: u, thumb: '' }));
+
             try {
                 const event = {
                     kind: 1985,
@@ -3740,8 +4313,9 @@
                     content: text
                 };
 
-                photos.forEach(photo => {
-                    event.tags.push(['image', photo]);
+                mediaTags.forEach(m => {
+                    if (m.type === 'video') event.tags.push(['video', m.url, m.thumb || '']);
+                    else event.tags.push(['image', m.url]);
                 });
                 if (userProfile?.lud16) event.tags.push(['zap', userProfile.lud16]);
 
@@ -3766,7 +4340,8 @@
                     price,
                     rating: Math.round((taste + environ + service) / 3 / 2),
                     text,
-                    photos,
+                    photos: mediaTags.filter(m => m.type === 'image').map(m => m.url),
+                    videos: mediaTags.filter(m => m.type === 'video').map(m => ({ url: m.url, thumb: m.thumb })),
                     timestamp: Date.now(),
                     likes: 0,
                     comments: 0,
@@ -3794,8 +4369,11 @@
                 document.getElementById('pricePerPerson').value = '';
                 document.getElementById('reviewText').value = '';
                 document.getElementById('photoUrls').value = '';
+                clearPendingMedia();
+                if (btn) { btn.disabled = false; btn.textContent = 'Submit Review'; }
 
             } catch (e) {
+                if (btn) { btn.disabled = false; btn.textContent = 'Submit Review'; }
                 toast('Failed to submit review: ' + e.message);
             }
         }
