@@ -1450,7 +1450,7 @@
     <!-- Conveyor-belt option rail (always visible, swipe/scroll sideways) -->
     <div class="view-toolbar" id="viewToolbar">
         <div class="menu-tiles" id="menuTiles">
-            <div class="tile" onclick="openReels()"><span class="t-ico">🎬</span>Reels</div>
+            <div class="tile" id="reelsTile" onclick="openReels()"><span class="t-ico">🎬</span>Reels</div>
             <div class="tile" onclick="openMapModal()"><span class="t-ico">🗺️</span>Map</div>
             <div class="tile" onclick="openFxModal()"><span class="t-ico">💱</span>Exchange Rate</div>
             <div class="tile" onclick="openFilters()"><span class="t-ico">⚙️</span>Filters</div>
@@ -1518,15 +1518,15 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Media — <b>video first</b> 🎥 (clips get way more eyes)</label>
+                <label class="form-label" id="mediaLabel">Media — <b>video first</b> 🎥 (clips get way more eyes)</label>
                 <div class="btn-row" style="margin-bottom:8px;">
-                    <button type="button" class="submit-btn" style="flex:1;" onclick="mediaPick('video')">🎥 Add video</button>
+                    <button type="button" class="submit-btn" id="videoPickBtn" style="flex:1;" onclick="mediaPick('video')">🎥 Add video</button>
                     <button type="button" class="btn-secondary" style="flex:1;" onclick="mediaPick('image')">📷 Add photos</button>
                 </div>
                 <input type="file" id="mediaFileVideo" accept="video/*" style="display:none" onchange="onMediaFilesPicked(this, 'video')">
                 <input type="file" id="mediaFileImage" accept="image/*" multiple style="display:none" onchange="onMediaFilesPicked(this, 'image')">
                 <div id="mediaPreviews" class="media-previews"></div>
-                <div class="media-hint">Vertical clips shine in the Reels feed · video up to 20MB · photos auto-shrink before upload. Stored via NIP-96 (Settings → Media uploads).</div>
+                <div class="media-hint" id="mediaHint">Vertical clips shine in the Reels feed · video up to 20MB · photos auto-shrink before upload. Stored via NIP-96 (Settings → Media uploads).</div>
                 <details style="margin-top:8px;">
                     <summary style="font-size:12px;color:var(--text-muted);cursor:pointer;">…or paste media URLs</summary>
                     <input type="text" class="form-input" id="photoUrls" placeholder="https://….mp4, https://….jpg (comma separated)" style="margin-top:6px;">
@@ -2232,6 +2232,17 @@
         document.addEventListener('DOMContentLoaded', () => {
             syncStickySearch();
             window.addEventListener('resize', syncStickySearch);
+            if (!VIDEO_ENABLED) {
+                // Photos-only build: drop video entry points, relabel the composer.
+                ['reelsTile', 'videoPickBtn', 'mediaFileVideo'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.remove();
+                });
+                const lbl = document.getElementById('mediaLabel');
+                if (lbl) lbl.textContent = 'Photos \ud83d\udcf7 (optional)';
+                const hint = document.getElementById('mediaHint');
+                if (hint) hint.textContent = 'Photos auto-shrink before upload and open in a full-screen Instagram-style flip-through. Stored via NIP-96 (Settings \u2192 Media uploads).';
+            }
             restaurants = demoRestaurants.map(r => ({ ...r, demo: true }));
             reviews = demoReviews.map(r => ({ ...r, demo: true }));
             renderRestaurants();
@@ -2393,6 +2404,11 @@
         // kind-27235 event signed by the active identity (embedded or NIP-07).
         // Wire format: kind 1985 gains ['video', url, posterUrl] tags next to the
         // existing ['image', url]; kind 30023 venues gain video/videoPoster fields.
+        // Videos SHELVED (owner call, evening 2026-12-05): the video option did not
+        // fully work on Jeffrey's device, so the product runs photos-only for now.
+        // Everything video (reels feed, card badges, hero clips, video picker) sits
+        // behind this flag — flip to true once playback/upload is debugged on device.
+        const VIDEO_ENABLED = false;
         const NIP96_DEFAULT_SERVER = 'https://nostr.build';
         const LS_MEDIA_SERVER = 'grubseal_media_server';
         const MAX_VIDEO_BYTES = 20 * 1024 * 1024; // nostr.build free-tier cap
@@ -2513,12 +2529,13 @@
 
         function reviewMediaList(rev) {
             // Unified media list: videos first (video-first product), then photos.
-            const vids = (rev.videos || []).map(v => ({ type: 'video', url: (v && v.url) || v, thumb: (v && v.thumb) || '' }));
+            const vids = VIDEO_ENABLED ? (rev.videos || []).map(v => ({ type: 'video', url: (v && v.url) || v, thumb: (v && v.thumb) || '' })) : [];
             const pics = (rev.photos || []).map(u => ({ type: 'image', url: u, thumb: '' }));
             return vids.concat(pics).filter(m => safeUrl(m.url));
         }
 
         function venueVideoOf(r) {
+            if (!VIDEO_ENABLED) return null; // photos-only build
             // Cover video wins; otherwise the newest review video for this venue.
             if (r && safeUrl(r.video)) return { url: r.video, thumb: safeUrl(r.videoPoster || r.videoThumb || ''), review: null };
             const revs = reviews.filter(x => x.restaurantId === (r && r.id));
@@ -2683,7 +2700,7 @@
             // Hero becomes an Instagram-style flip strip: venue video first, then
             // venue photo, then every review's media. Tap opens the lightbox.
             const items = [];
-            if (safeUrl(r.video)) items.push({ type: 'video', url: r.video, thumb: safeUrl(r.videoPoster || ''), caption: r.name });
+            if (VIDEO_ENABLED && safeUrl(r.video)) items.push({ type: 'video', url: r.video, thumb: safeUrl(r.videoPoster || ''), caption: r.name });
             if (safeUrl(r.photo)) items.push({ type: 'image', url: r.photo, thumb: '', caption: r.name });
             for (const rev of (reviewsFor || [])) {
                 for (const m of reviewMediaList(rev)) items.push({ type: m.type, url: m.url, thumb: m.thumb, caption: (rev.user || '') + ': ' + String(rev.text || '').slice(0, 120) });
@@ -2769,6 +2786,7 @@
         const MAX_ATTACH_PHOTOS = 4;
 
         function mediaPick(kind) {
+            if (kind === 'video' && !VIDEO_ENABLED) { toast('Videos are paused for now \u2014 photos only \ud83d\udcf7'); return; }
             if (!nostrPublicKey) { toast('Create or import an identity first \u2014 uploads are signed with your key'); return; }
             document.getElementById(kind === 'video' ? 'mediaFileVideo' : 'mediaFileImage').click();
         }
@@ -4293,7 +4311,7 @@
                 toast('Media upload failed: ' + e.message + ' \u2014 review NOT published, your text is kept.', 'error');
                 return;
             }
-            photos.forEach(u => mediaTags.push({ type: mediaKindFromUrl(u), url: u, thumb: '' }));
+            photos.forEach(u => mediaTags.push({ type: VIDEO_ENABLED ? mediaKindFromUrl(u) : 'image', url: u, thumb: '' }));
 
             try {
                 const event = {
