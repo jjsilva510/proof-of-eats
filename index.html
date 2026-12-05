@@ -2081,11 +2081,19 @@
         // Demo Data
         // Demo clips: small labeled vertical videos generated for the reels/gallery demo.
         const DEMO_MEDIA = (typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && location.origin && location.origin !== 'null' ? location.origin : '') + '/demo-media/';
+        // DEMO test gallery: extra slides so the hero carousel / lightbox have photos to scroll.
+        const DEMO_TEST_PHOTOS = [
+            'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800',
+            'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800',
+            'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800',
+            'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800'
+        ];
         const demoRestaurants = [
             {
                 id: 'old-beijing-noodles',
                 name: 'Old Beijing Noodles',
                 photo: 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=400',
+                photos: DEMO_TEST_PHOTOS,
                 video: DEMO_MEDIA + 'old-beijing-noodles.mp4',
                 videoPoster: DEMO_MEDIA + 'old-beijing-noodles.jpg',
                 cuisine: ['Chinese', 'Noodles'],
@@ -2109,6 +2117,7 @@
                 id: 'shu-hotpot',
                 name: 'Shu Hotpot',
                 photo: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=400',
+                photos: DEMO_TEST_PHOTOS,
                 video: DEMO_MEDIA + 'shu-hotpot.mp4',
                 videoPoster: DEMO_MEDIA + 'shu-hotpot.jpg',
                 cuisine: ['Sichuan', 'Hotpot'],
@@ -2132,6 +2141,7 @@
                 id: 'green-veg',
                 name: 'Green Veg',
                 photo: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400',
+                photos: DEMO_TEST_PHOTOS,
                 video: DEMO_MEDIA + 'green-veg.mp4',
                 videoPoster: DEMO_MEDIA + 'green-veg.jpg',
                 cuisine: ['Vegetarian', 'Fusion'],
@@ -2154,6 +2164,7 @@
                 id: 'hidden-barrel',
                 name: 'The Hidden Barrel',
                 photo: 'https://images.unsplash.com/photo-1514933808959-dc5037f0f984?w=400',
+                photos: DEMO_TEST_PHOTOS,
                 video: DEMO_MEDIA + 'hidden-barrel.mp4',
                 videoPoster: DEMO_MEDIA + 'hidden-barrel.jpg',
                 cuisine: ['Cocktails', 'Whiskey', 'Live Jazz'],
@@ -2177,6 +2188,7 @@
                 id: 'gilded-room',
                 name: 'The Gilded Room',
                 photo: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400',
+                photos: DEMO_TEST_PHOTOS,
                 video: DEMO_MEDIA + 'gilded-room.mp4',
                 videoPoster: DEMO_MEDIA + 'gilded-room.jpg',
                 cuisine: ['Tasting Menu', 'Fine Dining'],
@@ -2200,6 +2212,7 @@
                 id: 'harborview-walk',
                 name: 'Harborview Promenade',
                 photo: 'https://images.unsplash.com/photo-1501594907352-04cda38b9dd9?w=400',
+                photos: DEMO_TEST_PHOTOS,
                 cuisine: ['Views', 'Sunset Spot'],
                 category: 'sightseeing',
                 priceRange: '$',
@@ -2220,6 +2233,7 @@
                 id: 'arcade-club',
                 name: 'Arcade Club BK',
                 photo: 'https://images.unsplash.com/photo-1511882150382-8bb7763b30a3?w=400',
+                photos: DEMO_TEST_PHOTOS,
                 cuisine: ['Arcade', 'Karaoke', 'Darts'],
                 category: 'localfun',
                 priceRange: '$$',
@@ -2780,6 +2794,7 @@
             const items = [];
             if (VIDEO_ENABLED && safeUrl(r.video)) items.push({ type: 'video', url: r.video, thumb: safeUrl(r.videoPoster || ''), caption: r.name });
             if (safeUrl(r.photo)) items.push({ type: 'image', url: r.photo, thumb: '', caption: r.name });
+            for (const g of (r.photos || [])) { if (safeUrl(g) && g !== r.photo) items.push({ type: 'image', url: g, thumb: '', caption: r.name + ' (demo gallery)' }); }
             for (const rev of (reviewsFor || [])) {
                 for (const m of reviewMediaList(rev)) items.push({ type: m.type, url: m.url, thumb: m.thumb, caption: (rev.user || '') + ': ' + String(rev.text || '').slice(0, 120) });
             }
