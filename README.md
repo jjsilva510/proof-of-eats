@@ -91,6 +91,26 @@ cd proof-of-eats
 python3 -m http.server 8123   # then open http://localhost:8123
 ```
 
+## Concurrent editing (multiple agents/sessions)
+
+This clone is shared by more than one agent/session (Hermes + OpenClaw). `index.html` is a
+single file, so simultaneous edits clobber each other. Coordinate with the per-file edit lock:
+
+```bash
+export GRUBSEAL_HOLDER=<your-session-id>      # once per session
+python3 deploy/coord.py acquire index.html    # BEFORE editing
+# ... edit, verify, commit, push ...
+python3 deploy/coord.py release index.html    # AFTER committing
+python3 deploy/coord.py status                # who holds what
+```
+
+- The **pre-commit hook** refuses to commit `index.html` unless `GRUBSEAL_HOLDER` matches the
+  lock holder — an uncoordinated commit fails with instructions instead of clobbering work.
+- Locks expire (TTL 900s default); a stale lock can be taken over. Every acquire / renew /
+  release / takeover is audited in `.coord/ledger.log` (gitignored).
+- Emergency bypass: `git commit --no-verify` (uncoordinated — use sparingly).
+- Before pushing, `git pull --rebase` so concurrent commits serialize cleanly.
+
 ## Deploy
 
 `deploy/deploy.sh` — rsyncs the app + NIP-05 `nostr.json` to the VPS and installs the Caddy block (`deploy/Caddyfile.grubseal`). `deploy/deploy.sh --check` verifies live endpoints without changing anything.
