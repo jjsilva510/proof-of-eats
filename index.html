@@ -778,7 +778,7 @@
             padding: 0 12px 12px;
         }
         .venue-card { margin: 0; }
-        .venue-card .restaurant-photo { height: 120px; }
+        .venue-card .restaurant-photo { height: 140px; }
         .venue-card .restaurant-info { padding: 8px 9px 10px; }
         .venue-card .restaurant-name {
             font-size: 13.5px; margin-bottom: 4px; line-height: 1.25;
@@ -786,18 +786,13 @@
             overflow: hidden; min-height: 2.5em;
         }
         .venue-card .price-row { font-size: 11px; margin-bottom: 4px; }
-        .venue-card .scores-row { gap: 6px; margin-bottom: 6px; flex-wrap: wrap; row-gap: 2px; }
-        .venue-card .score-item { gap: 3px; }
-        .venue-card .score-label { font-size: 8.5px; }
-        .venue-card .score-value { font-size: 12px; }
-        .venue-card .rating-stars { font-size: 11.5px; margin-bottom: 4px; }
-        .venue-card .stats-row { font-size: 10px; }
+        .venue-card .rating-stars { font-size: 12.5px; margin-bottom: 4px; }
         .venue-card .cuisine-tags { gap: 4px; margin-top: 6px; }
         .venue-card .cuisine-tag { font-size: 9.5px; padding: 2px 6px; }
 
         /* View menu toolbar (Map / Exchange Rate) */
         .view-toolbar {
-            padding: 6px 0 6px 12px;
+            padding: 4px 0 4px 10px;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
             display: block;
@@ -808,8 +803,8 @@
             content: "";
             position: absolute;
             right: 0;
-            top: 6px;
-            bottom: 6px;
+            top: 4px;
+            bottom: 4px;
             width: 26px;
             background: linear-gradient(transparent, var(--surface) 75%);
             pointer-events: none;
@@ -830,12 +825,12 @@
 
         .menu-tiles {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             overflow-x: auto;
             scrollbar-width: none;
             -webkit-overflow-scrolling: touch;
             scroll-snap-type: x proximity;
-            padding-right: 20px;
+            padding-right: 16px;
         }
 
         .menu-tiles::-webkit-scrollbar { display: none; }
@@ -843,16 +838,18 @@
         .tile {
             flex: 0 0 auto;
             scroll-snap-align: start;
-            width: 88px;
+            width: auto;
+            min-width: 64px;
             border: 1.5px solid var(--border);
             border-radius: 10px;
             background: var(--surface);
-            padding: 8px 4px;
+            padding: 6px 8px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            font-size: 10.5px;
+            gap: 3px;
+            font-size: 10px;
+            white-space: nowrap;
             font-weight: 600;
             color: var(--text-dark);
             cursor: pointer;
@@ -863,7 +860,7 @@
 
         .tile:active { transform: scale(.96); }
 
-        .t-ico { font-size: 17px; }
+        .t-ico { font-size: 15px; }
 
         /* Map modal */
         .map-modal {
@@ -1022,7 +1019,7 @@
                 margin: 0 auto;
             }
             #experienceList { max-width: 760px; margin: 0 auto; }
-            .venue-card .restaurant-photo { height: 150px; }
+            .venue-card .restaurant-photo { height: 170px; }
             .venue-card .restaurant-name { font-size: 15px; }
             
             #restaurantList .restaurant-card {
@@ -1275,9 +1272,9 @@
         .cat-strip {
             display: flex;
             justify-content: space-between;
-            gap: 60px;
+            gap: 20px;
             overflow-x: auto;
-            padding: 14px 18px;
+            padding: 8px 14px;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
             scrollbar-width: none;
@@ -1288,30 +1285,30 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 7px;
+            gap: 4px;
             cursor: pointer;
             user-select: none;
         }
         .cat-icon {
-            width: 64px;
-            height: 64px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 30px;
+            font-size: 21px;
             border: 2px solid rgba(0,0,0,0.05);
             transition: background .15s, border-color .15s;
         }
-        .cat-item:nth-child(1) .cat-icon { background: var(--hover-red); }
-        .cat-item:nth-child(2) .cat-icon { background: #fff3e0; }
-        .cat-item:nth-child(3) .cat-icon { background: #e3f2fd; }
-        .cat-item:nth-child(4) .cat-icon { background: #f3e5f5; }
-        .cat-item:nth-child(5) .cat-icon { background: #e0f2f1; }
-        .cat-item:nth-child(6) .cat-icon { background: #fce4ec; }
+        .cat-item[data-cat="all"] .cat-icon { background: var(--hover-red); }
+        .cat-item[data-cat="food"] .cat-icon { background: #fff3e0; }
+        .cat-item[data-cat="bars"] .cat-icon { background: #e3f2fd; }
+        .cat-item[data-cat="luxury"] .cat-icon { background: #f3e5f5; }
+        .cat-item[data-cat="sightseeing"] .cat-icon { background: #e0f2f1; }
+        .cat-item[data-cat="localfun"] .cat-icon { background: #fce4ec; }
         .cat-item:hover .cat-icon { filter: brightness(0.97); }
         .cat-label {
-            font-size: 12px;
+            font-size: 10.5px;
             color: var(--text-light);
             font-weight: 500;
         }
@@ -1327,6 +1324,7 @@
         .form-input, .form-textarea, .form-select { background: var(--surface); color: var(--text-dark); }
         [data-theme="dark"] body { background: #0a0a0a; }
         [data-theme="dark"] img.restaurant-photo[src^="data:image/svg"] { filter: invert(0.9); }
+        [data-theme="dark"] .venue-card .cuisine-tag[style] { background: #3a2424 !important; }
         [data-theme="dark"] .demo-chip { background: #2c3136; color: #90a4ae; }
         [data-theme="dark"] .source-chip { background: #1b3a21; color: #66bb6a; }
         [data-theme="dark"] .cta-banner { background: #3a2f1a; border-color: #6b5426; color: #e0c080; }
@@ -1335,12 +1333,12 @@
         [data-theme="dark"] .key-box { background: var(--surface-2); color: var(--text-dark); }
         [data-theme="dark"] .submit-btn:disabled { background: #444; }
         [data-theme="dark"] .cat-icon { border-color: rgba(255,255,255,0.08); }
-        [data-theme="dark"] .cat-item:nth-child(1) .cat-icon { background: #3a2424; }
-        [data-theme="dark"] .cat-item:nth-child(2) .cat-icon { background: #3a2e1a; }
-        [data-theme="dark"] .cat-item:nth-child(3) .cat-icon { background: #1a2a3a; }
-        [data-theme="dark"] .cat-item:nth-child(4) .cat-icon { background: #2e1a3a; }
-        [data-theme="dark"] .cat-item:nth-child(5) .cat-icon { background: #1a3a36; }
-        [data-theme="dark"] .cat-item:nth-child(6) .cat-icon { background: #3a1a28; }
+        [data-theme="dark"] .cat-item[data-cat="all"] .cat-icon { background: #3a2424; }
+        [data-theme="dark"] .cat-item[data-cat="food"] .cat-icon { background: #3a2e1a; }
+        [data-theme="dark"] .cat-item[data-cat="bars"] .cat-icon { background: #1a2a3a; }
+        [data-theme="dark"] .cat-item[data-cat="luxury"] .cat-icon { background: #2e1a3a; }
+        [data-theme="dark"] .cat-item[data-cat="sightseeing"] .cat-icon { background: #1a3a36; }
+        [data-theme="dark"] .cat-item[data-cat="localfun"] .cat-icon { background: #3a1a28; }
         [data-theme="dark"] #zapStatus { color: #e0a040 !important; }
         .theme-toggle { background: rgba(255,255,255,0.18); border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s; }
         .theme-toggle:hover { background: rgba(255,255,255,0.32); }
@@ -1385,14 +1383,14 @@
         <div class="cat-item" data-cat="food" onclick="setCategory('food')">
             <div class="cat-icon">🍜</div><div class="cat-label">Food</div>
         </div>
-        <div class="cat-item" data-cat="bars" onclick="setCategory('bars')">
-            <div class="cat-icon">🍺</div><div class="cat-label">Bars</div>
+        <div class="cat-item" data-cat="sightseeing" onclick="setCategory('sightseeing')">
+            <div class="cat-icon">🗽</div><div class="cat-label">Sightseeing</div>
         </div>
         <div class="cat-item" data-cat="luxury" onclick="setCategory('luxury')">
             <div class="cat-icon">💎</div><div class="cat-label">Luxury</div>
         </div>
-        <div class="cat-item" data-cat="sightseeing" onclick="setCategory('sightseeing')">
-            <div class="cat-icon">🗽</div><div class="cat-label">Sightseeing</div>
+        <div class="cat-item" data-cat="bars" onclick="setCategory('bars')">
+            <div class="cat-icon">🍺</div><div class="cat-label">Bars</div>
         </div>
         <div class="cat-item" data-cat="localfun" onclick="setCategory('localfun')">
             <div class="cat-icon">🎡</div><div class="cat-label">Local Fun</div>
@@ -2307,23 +2305,8 @@
                     <div class="restaurant-info">
                         <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
-                        <div class="scores-row">
-                            <div class="score-item">
-                                <span class="score-label">TASTE</span>
-                                <span class="score-value">${r.avgTaste.toFixed(1)}</span>
-                            </div>
-                            <div class="score-item">
-                                <span class="score-label">ENVIRON</span>
-                                <span class="score-value">${r.avgEnviron.toFixed(1)}</span>
-                            </div>
-                            <div class="score-item">
-                                <span class="score-label">SERVICE</span>
-                                <span class="score-value">${r.avgService.toFixed(1)}</span>
-                            </div>
-                        </div>
                         <div class="rating-stars">${'★'.repeat(Math.floor(r.totalRating))}${'☆'.repeat(5 - Math.floor(r.totalRating))} ${r.totalRating.toFixed(1)}/5</div>
                         <div class="price-row">${escapeHtml(r.priceRange)} / $${r.avgPrice} per person</div>
-                        <div class="stats-row">${r.checkins.toLocaleString()} reviews | ${r.checkins.toLocaleString()} check-ins</div>
                         <div class="cuisine-tags">
                             <span class="cuisine-tag" style="background:#fff1f0;color:var(--primary-red)">${catLabel(r)}</span>
                             ${r.cuisine.map(c => `<span class="cuisine-tag">${escapeHtml(c)}</span>`).join('')}
