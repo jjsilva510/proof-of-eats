@@ -1158,7 +1158,10 @@
         }
         .detail-hero {
             position: relative;
-            height: 210px;
+            /* Photo-first detail view (owner call 2026-12-05): hero takes ~half
+               the screen instead of a fixed 210px strip. clamp keeps small
+               landscape phones usable and caps tall desktop windows. */
+            height: clamp(280px, 58vh, 620px);
             border-radius: 14px;
             overflow: hidden;
             margin-bottom: 14px;
