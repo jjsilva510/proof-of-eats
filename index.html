@@ -1377,6 +1377,16 @@
         [data-theme="dark"] .demo-chip { background: #2c3136; color: #90a4ae; }
         [data-theme="dark"] .source-chip { background: #1b3a21; color: #66bb6a; }
         [data-theme="dark"] .cta-banner { background: #3a2f1a; border-color: #6b5426; color: #e0c080; }
+
+        .cta-banner .btn-row button {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            margin: 0;
+        }
         [data-theme="dark"] #profileSetupNudge { background: #3a2f1a !important; border-color: #6b5426 !important; color: #e0c080; }
         [data-theme="dark"] .badge { background: var(--surface-2); color: var(--text-light); }
         [data-theme="dark"] .key-box { background: var(--surface-2); color: var(--text-dark); }
@@ -3588,7 +3598,14 @@
                 // Extension may still be injecting — connect when it shows up
                 // (same flow a manual refresh triggers, including Alby's prompt).
                 waitForNostrExtension(6000).then(found => {
-                    if (!found || authMode || nostrPublicKey) return;
+                    if (!found) {
+                        // Owner decision (Dec 5): identity on arrival — when no extension
+                        // ever injects (mobile browsers, plain desktop), auto-create the
+                        // in-app key; backup modal + first-run profile setup chain from it.
+                        if (!authMode && !nostrPublicKey) createIdentity();
+                        return;
+                    }
+                    if (authMode || nostrPublicKey) return;
                     window.nostr.getPublicKey().then(pk => {
                         if (!pk || authMode || nostrPublicKey) return;
                         try { sessionStorage.removeItem('gs_ext_reload'); } catch (e) { }
@@ -3681,6 +3698,10 @@
         async function connectAlbySmart() {
             if (nostrPublicKey && authMode === 'extension') { toast('Already connected via Alby \u2713'); return; }
             if (window.nostr) { await connectNostr(); return; }
+            if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+                toast('Mobile browsers cannot run the Alby extension — use your in-app identity, or import your existing key (nsec) in Settings.', 'error');
+                return;
+            }
             toast('Looking for Alby\u2026');
             const found = await waitForNostrExtension(2500);
             if (found) { await connectNostr(); return; }
