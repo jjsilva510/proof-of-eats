@@ -792,7 +792,7 @@
             padding: 0 12px 12px;
         }
         .venue-card { margin: 0; }
-        .venue-card .restaurant-photo { height: 140px; }
+        .venue-card .restaurant-photo { height: 175px; }
         .venue-card .restaurant-info { padding: 8px 9px 10px; }
         .venue-card .restaurant-name {
             font-size: 13.5px; margin-bottom: 4px; line-height: 1.25;
@@ -1036,7 +1036,7 @@
             /* Desktop (owner call 2026-12-05): rail row centered over the feed.
                Mobile keeps the base left-aligned scroller — rule applies ≥641px only. */
             .menu-tiles { justify-content: center; }
-            .venue-card .restaurant-photo { height: 170px; }
+            .venue-card .restaurant-photo { height: 210px; }
             .venue-card .restaurant-name { font-size: 15px; }
             
             #restaurantList .restaurant-card {
@@ -1067,9 +1067,9 @@
 
         /* ≥1300px: 4 columns — use the full 1200px shell, minimal white space */
         @media (min-width: 1300px) {
-            #restaurantList, #experienceList { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1168px; }
+            #restaurantList, #experienceList { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1168px; }
             #reviewList { max-width: 1168px; }
-            .venue-card .restaurant-photo { height: 150px; }
+            .venue-card .restaurant-photo { height: 220px; }
         }
 
         /* ≥1600px (full-screen laptop): widen the shell itself to 1440 */
@@ -1077,7 +1077,7 @@
             body, .header, .search-container, .sort-container { max-width: 1440px; }
             #restaurantList, #experienceList { max-width: 1408px; }
             #reviewList { max-width: 1408px; }
-            .venue-card .restaurant-photo { height: 165px; }
+            .venue-card .restaurant-photo { height: 240px; }
         }
 
         /* Settings / identity */
@@ -2927,10 +2927,6 @@
                         <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
                         <div class="rating-stars">${'★'.repeat(starCount(r.totalRating))}${'☆'.repeat(5 - starCount(r.totalRating))} ${(r.totalRating || 0).toFixed(1)}/5</div>
                         <div class="price-row">${escapeHtml(r.priceRange)} / $${r.avgPrice} per person</div>
-                        <div class="cuisine-tags">
-                            <span class="cuisine-tag" style="background:#fff1f0;color:var(--primary-red)">${catLabel(r)}</span>
-                            ${r.cuisine.map(c => `<span class="cuisine-tag">${escapeHtml(c)}</span>`).join('')}
-                        </div>
                     </div>
                 </div>
             `;
