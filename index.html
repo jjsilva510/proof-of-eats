@@ -3669,12 +3669,11 @@
             }
 
             if (authMode === 'embedded' && !window.nostr) {
-                // NIP-07 extensions (e.g. Nostr Build Shack in iOS Safari) can
-                // inject after load — re-render Settings once one shows up so
-                // the "Use extension instead" switch appears.
-                waitForNostrExtension(3000).then(found => {
-                    if (found && authMode === 'embedded' && typeof renderSettings === 'function') renderSettings();
-                });
+                // NIP-07 extensions can inject long after load — Android/Firefox
+                // signers (Alby, nos2x) on a cold browser start often beat the
+                // 6s window. Keep watching so the "Use extension instead"
+                // switch appears without a reload.
+                watchForLateExtension();
             }
 
             if (!authMode && !nostrPublicKey && !window.nostr) {
@@ -3686,6 +3685,7 @@
                         // ever injects (mobile browsers, plain desktop), auto-create the
                         // in-app key; backup modal + first-run profile setup chain from it.
                         if (!authMode && !nostrPublicKey) createIdentity();
+                        watchForLateExtension();
                         return;
                     }
                     if (authMode || nostrPublicKey) return;
@@ -3775,6 +3775,34 @@
             });
         }
 
+        // Long-tail watcher for ANY standard NIP-07 signer (Alby, nos2x, Keycast,
+        // Nostash, Build Shack, Android browser extensions...): after the fast
+        // window closes, keep probing 1/s for ~2min. Late injection while an
+        // embedded key is active -> re-render Settings so the switch appears +
+        // tell the user. Never auto-steals an existing session.
+        let extLateWatch = null, extLateToasted = false;
+        function watchForLateExtension(maxSeconds) {
+            if (extLateWatch) return;
+            let ticks = 0;
+            const limit = maxSeconds || 120;
+            extLateWatch = setInterval(() => {
+                if (!window.nostr) {
+                    if (++ticks > limit) { clearInterval(extLateWatch); extLateWatch = null; }
+                    return;
+                }
+                clearInterval(extLateWatch); extLateWatch = null;
+                if (authMode === 'embedded') {
+                    if (typeof renderSettings === 'function') renderSettings();
+                    if (!extLateToasted) {
+                        extLateToasted = true;
+                        toast('Nostr signer extension detected \u2014 Settings \u2192 "Use extension instead" to switch.');
+                    }
+                } else if (!authMode && !nostrPublicKey) {
+                    connectNostr();
+                }
+            }, 1000);
+        }
+
         // The "Not signed in" button flow: connect if the extension is here, wait
         // briefly if it's still waking up, and as a last resort do exactly what
         // fixed it manually — reload ONCE (sessionStorage guard prevents loops).
@@ -3787,7 +3815,7 @@
                 return;
             }
             if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
-                toast('No Nostr extension detected. iPhone Safari: enable it for this site (aA menu → Extensions) and reload — or use your in-app identity / import your nsec in Settings.', 'error');
+                toast('No Nostr extension detected. iPhone Safari: enable it for this site (aA menu \u2192 Extensions) and reload. Android: install a signer (Alby or nos2x) in a compatible browser. Or use your in-app identity / import your nsec in Settings.', 'error');
                 return;
             }
             toast('Looking for your Nostr extension…');
@@ -3806,7 +3834,7 @@
 
         async function connectNostr() {
             if (!window.nostr) {
-                toast('No Nostr extension found. Desktop: install Alby (getalby.com). iPhone Safari: Nostr Build Shack or Nostore — or create a free identity right here.');
+                toast('No Nostr extension found. Desktop/Android: install Alby (getalby.com) or nos2x. iPhone Safari: Nostr Build Shack or Nostash \u2014 or create a free identity right here.');
                 return;
             }
             try {

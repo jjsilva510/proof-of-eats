@@ -6,7 +6,7 @@ A Nostr-native food check-in & review app — verifiable, censorship-resistant d
 
 ## How It Works
 
-- **No login needed**: create a free Nostr keypair in-browser, or connect a NIP-07 signer (Alby on desktop; Nostr Build Shack / Nostore on iPhone Safari) — your key never leaves your control. Backup is surfaced the moment the key is created and always available in Settings. An embedded key can be swapped for a live extension via Settings → "Use extension instead".
+- **No login needed**: create a free Nostr keypair in-browser, or connect a NIP-07 signer (Alby / nos2x on desktop & Android browsers; Nostr Build Shack / Nostash on iPhone Safari) — your key never leaves your control. Backup is surfaced the moment the key is created and always available in Settings. An embedded key can be swapped for a live extension via Settings → "Use extension instead".
 - **Relay Network**: reviews, profiles, and venues publish to configured Nostr relays (primal, nos.lol, damus, nostr.wine, snort — add/remove in Settings).
 - **Open data**: anything you publish is readable by any Nostr client.
 
