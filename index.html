@@ -9,7 +9,9 @@
     <meta property="og:description" content="Nostr-native food check-ins and reviews. Publish under your own keys; zap reviewers with Lightning.">
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#E4393C">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%AD%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/capybara-32.png">
+    <link rel="icon" type="image/svg+xml" href="assets/capybara.svg">
+    <link rel="apple-touch-icon" href="assets/capybara-180.png">
     <style>
         * {
             margin: 0;
@@ -1684,8 +1686,14 @@
             </div>
             
             <div class="form-group">
-                <label class="form-label">Photo URL</label>
-                <input type="text" class="form-input" id="addRestaurantPhoto" placeholder="https://...">
+                <label class="form-label">Photo</label>
+                <button type="button" class="btn-secondary" style="width:100%;" onclick="pickRestaurantPhoto()">📷 Add photo from library</button>
+                <input type="file" id="addRestaurantPhotoFile" accept="image/*" style="display:none" onchange="onRestaurantPhotoPicked(this)">
+                <div id="addRestaurantPhotoPreview" class="media-previews" style="margin-top:8px;"></div>
+                <details style="margin-top:8px;">
+                    <summary style="font-size:12px;color:var(--text-muted);cursor:pointer;">…or paste image URL</summary>
+                    <input type="text" class="form-input" id="addRestaurantPhoto" placeholder="https://..." style="margin-top:6px;">
+                </details>
             </div>
             
             <div class="form-group">
@@ -1950,7 +1958,7 @@
             <div>DISCOVER</div>
         </div>
         <div class="nav-item" onclick="navigateTo('profile')" id="navProfile">
-            <div class="nav-icon" id="navMeIcon">👤</div>
+            <div class="nav-icon" id="navMeIcon"><img src="assets/capybara.svg" alt="GrubSeal mascot"></div>
             <div>ME</div>
         </div>
         <div class="nav-item" onclick="navigateTo('settings')" id="navSettings">
@@ -1997,6 +2005,10 @@
             } catch (e) {}
             return 'User ' + String(pk || '').substring(0, 8);
         }
+        // GrubSeal default avatar: chibi capybara mascot (owner call Dec 6) —
+        // zen eyes, mikan on head, red bandana. assets/capybara.svg
+        const GS_MASCOT = 'assets/capybara.svg';
+        function mascotImg() { return '<img src="' + GS_MASCOT + '" alt="GrubSeal mascot">'; }
         function avatarFor(pk, picture) {
             var pic = safeUrl(picture);
             if (pic) return '<img src="' + escapeHtml(pic) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.remove()">';
@@ -3474,12 +3486,12 @@
                 if (existing && existing.getAttribute('src') === pic) return;
                 el.innerHTML = `<img src="${escapeHtml(pic)}" alt="" onerror="navAvatarFallback(this)">`;
             } else if (existing) {
-                el.textContent = '👤';
+                el.innerHTML = mascotImg();
             }
         }
 
         function navAvatarFallback(img) {
-            img.parentNode.textContent = '👤';
+            img.parentNode.innerHTML = mascotImg();
         }
 
         function updateProfile() {
@@ -3498,7 +3510,8 @@
                     avatarEl.textContent = '';
                     avatarEl.innerHTML = `<img src="${escapeHtml(safeUrl(avatarUrl))}" alt="${escapeHtml(displayName)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
                 } else {
-                    avatarEl.textContent = shortPubkey.toUpperCase();
+                    // owner call Dec 6: cute default instead of raw hex initials
+                    avatarEl.innerHTML = mascotImg();
                 }
                 
                 // Update name
@@ -3553,6 +3566,40 @@
             }
         }
 
+        // --- Add-restaurant photo picker: library first (owner call Dec 6, mobile
+        // test). Upload runs inside addRestaurant via the same NIP-96 path as reviews.
+        let pendingVenuePhoto = null; // {file, objUrl}
+
+        function pickRestaurantPhoto() {
+            if (!nostrPublicKey) { toast('Create or import an identity first \u2014 uploads are signed with your key'); return; }
+            document.getElementById('addRestaurantPhotoFile').click();
+        }
+
+        function onRestaurantPhotoPicked(input) {
+            const f = (input.files || [])[0];
+            input.value = '';
+            if (!f) return;
+            if (pendingVenuePhoto && pendingVenuePhoto.objUrl) URL.revokeObjectURL(pendingVenuePhoto.objUrl);
+            pendingVenuePhoto = { file: f, objUrl: URL.createObjectURL(f) };
+            renderVenuePhotoPreview();
+        }
+
+        function clearRestaurantPhoto() {
+            if (pendingVenuePhoto && pendingVenuePhoto.objUrl) URL.revokeObjectURL(pendingVenuePhoto.objUrl);
+            pendingVenuePhoto = null;
+            renderVenuePhotoPreview();
+        }
+
+        function renderVenuePhotoPreview() {
+            const wrap = document.getElementById('addRestaurantPhotoPreview');
+            if (!wrap) return;
+            // objUrl is a locally created blob from the user's own pick (trusted) —
+            // escapeHtml is enough; safeUrl would strip blob:.
+            wrap.innerHTML = pendingVenuePhoto
+                ? `<div class="media-prev"><img src="${escapeHtml(pendingVenuePhoto.objUrl)}" alt="Selected photo"><button class="media-x" onclick="clearRestaurantPhoto()">\u2715</button><span class="media-size">${(pendingVenuePhoto.file.size / 1048576).toFixed(1)}MB</span></div>`
+                : '';
+        }
+
         // Add Restaurant
         async function addRestaurant() {
             if (!nostrPublicKey) {
@@ -3566,7 +3613,7 @@
             const cuisineInput = document.getElementById('addRestaurantCuisine').value.trim();
             const category = document.getElementById('addRestaurantCategory').value;
             const priceRange = document.getElementById('addRestaurantPrice').value;
-            const photoUrl = document.getElementById('addRestaurantPhoto').value.trim();
+            let photoUrl = document.getElementById('addRestaurantPhoto').value.trim();
             const description = document.getElementById('addRestaurantDescription').value.trim();
             const website = document.getElementById('addRestaurantWebsite').value.trim();
             const acceptsBtc = document.getElementById('addRestaurantAcceptsBtc').checked;
@@ -3574,6 +3621,23 @@
             if (!name || !neighborhood || !city || !cuisineInput) {
                 toast('Please fill in all required fields (Name, Neighborhood, City, Cuisine)');
                 return;
+            }
+
+            // Library pick: downscale + NIP-96 upload before anything else — same
+            // rule as reviews: a failure aborts so a venue never loses its photo.
+            if (pendingVenuePhoto) {
+                const addBtn = document.getElementById('addRestaurantBtn');
+                if (addBtn) { addBtn.disabled = true; addBtn.textContent = 'Uploading photo\u2026'; }
+                try {
+                    const blob = await downscaleImageFile(pendingVenuePhoto.file);
+                    const up = await nip96Upload(blob, 'photo.jpg', 'image/jpeg');
+                    photoUrl = up.url || photoUrl;
+                } catch (e) {
+                    if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Restaurant'; }
+                    toast('Photo upload failed: ' + e.message + ' \u2014 restaurant NOT added, your form is kept.', 'error');
+                    return;
+                }
+                if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Restaurant'; }
             }
 
             const cuisine = cuisineInput.split(',').map(c => c.trim()).filter(c => c);
@@ -3620,6 +3684,7 @@
             document.getElementById('addRestaurantCategory').value = 'food';
             document.getElementById('addRestaurantPrice').value = '$$';
             document.getElementById('addRestaurantPhoto').value = '';
+            clearRestaurantPhoto();
             document.getElementById('addRestaurantDescription').value = '';
             document.getElementById('addRestaurantWebsite').value = '';
             document.getElementById('addRestaurantAcceptsBtc').checked = false;
