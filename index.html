@@ -1805,7 +1805,7 @@
     <div class="modal" id="backupModal">
         <div class="modal-content">
             <div class="modal-header">
-                <div class="modal-title">🔑 Save your new key</div>
+                <div class="modal-title">🔑 Save your key</div>
             </div>
             <p style="font-size:13px;margin:0 0 10px;line-height:1.5;">This is your GrubSeal identity. Copy the private key below and store it somewhere safe — your password manager or OS keychain. It is <b>only stored in this browser</b>; if you lose it, the identity can't be recovered.</p>
             <div class="key-box" id="backupKey">…</div>
@@ -1971,6 +1971,7 @@
         let embeddedNsec = null; // hex secret key for embedded identity
         let lastProfileIssue = null; // human-readable reason when kind-0 fetch fails
         const LS_AUTH = 'poe_auth';
+        const LS_BACKUP_PROMPTED = 'poe_backup_prompted';
         let pendingBackupSecret = null;
 
         // ===== Security + UI helpers (escape untrusted relay data, theme, toasts) =====
@@ -3683,8 +3684,10 @@
                     if (!found) {
                         // Owner decision (Dec 5): identity on arrival — when no extension
                         // ever injects (mobile browsers, plain desktop), auto-create the
-                        // in-app key; backup modal + first-run profile setup chain from it.
-                        if (!authMode && !nostrPublicKey) createIdentity();
+                        // in-app key SILENTLY. Owner update (Dec 6): no backup popup on
+                        // arrival — the key only asks to be saved once it has actually
+                        // published something (maybePromptBackup on first success).
+                        if (!authMode && !nostrPublicKey) createIdentity(true);
                         watchForLateExtension();
                         return;
                     }
@@ -3750,6 +3753,7 @@
                 updateProfile();
                 if (typeof renderSettings === 'function') renderSettings();
                 hideProfileModal();
+                if (okCount > 0) maybePromptBackup();
                 if (okCount > 0) {
                     toast(`Profile published to ${okCount} relay${okCount === 1 ? '' : 's'} ✓`);
                 } else {
@@ -3853,7 +3857,7 @@
         }
 
         // Create a brand-new Nostr identity right in the app (no extension, no login)
-        async function createIdentity() {
+        async function createIdentity(deferBackup) {
             if (typeof NostrTools === 'undefined' || !NostrTools.generateSecretKey) {
                 toast('The signing library did not load (are you offline?). Reload with an internet connection and try again.');
                 return;
@@ -3870,7 +3874,9 @@
                 fetchProfile(nostrPublicKey).then(p => {
                     if (p) { userProfile = p; persistAuth(); updateProfile(); }
                 }).catch(() => {});
-                showBackup(nsecDisplay(embeddedNsec));
+                // Explicit user action (button) keeps the instant backup modal; the
+                // unattended arrival path defers it to the first real Nostr publish.
+                if (!deferBackup) showBackup(nsecDisplay(embeddedNsec));
             } catch (e) {
                 toast('Failed to create identity: ' + e.message);
             }
@@ -4109,7 +4115,9 @@
             const signed = await signWithActiveIdentity(venueEventTemplate(rest));
             if (signed) { _venueKeys.set(nostrPublicKey + '|' + rest.id, signed.created_at); _seenEventIds.add(signed.id); }
             const results = await publishToRelays(signed, configuredRelays);
-            return results.filter(r => r.ok).length;
+            const okCount = results.filter(r => r.ok).length;
+            if (okCount > 0) maybePromptBackup();
+            return okCount;
         }
 
         function decodeVenueEvent(ev) {
@@ -4371,6 +4379,16 @@
         }
 
         // ===== Backup modal =====
+        // Owner decision (Dec 6): only nag about the backup after the key has DONE
+        // something on Nostr — call from every successful publish path, embedded
+        // mode only. Once per key (localStorage records the pubkey); Settings →
+        // Reveal private key stays the manual route regardless.
+        function maybePromptBackup() {
+            if (authMode !== 'embedded' || !embeddedNsec || !nostrPublicKey) return;
+            try { if (localStorage.getItem(LS_BACKUP_PROMPTED) === nostrPublicKey) return; } catch (e) { }
+            try { localStorage.setItem(LS_BACKUP_PROMPTED, nostrPublicKey); } catch (e) { }
+            showBackup(nsecDisplay(embeddedNsec));
+        }
         function showBackup(nsecText) {
             pendingBackupSecret = nsecText;
             document.getElementById('backupKey').textContent = nsecText;
@@ -4627,6 +4645,7 @@
                 const publishMsg = okCount > 0
                     ? `Review published to ${okCount} relay${okCount === 1 ? '' : 's'} ✓`
                     : 'Review saved locally — relays unreachable (check Settings → Relays).';
+                if (okCount > 0) maybePromptBackup();
                 
                 // Add to local state
                 const newReview = {
