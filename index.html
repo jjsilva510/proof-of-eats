@@ -579,8 +579,9 @@
             flex: 1;
         }
 
-        .score-input-group input {
+        .score-input-group select {
             text-align: center;
+            text-align-last: center;
         }
 
         .submit-btn {
@@ -1571,20 +1572,62 @@
                 <label class="form-label">Scores (1-10)</label>
                 <div class="score-inputs">
                     <div class="score-input-group">
-                        <input type="number" class="form-input" id="tasteScore" min="1" max="10" step="0.1" placeholder="TASTE">
+                        <select class="form-select" id="tasteScore">
+                            <option value="">TASTE</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                        </select>
                     </div>
                     <div class="score-input-group">
-                        <input type="number" class="form-input" id="environScore" min="1" max="10" step="0.1" placeholder="ENVIRON">
+                        <select class="form-select" id="environScore">
+                            <option value="">ENVIRON</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                        </select>
                     </div>
                     <div class="score-input-group">
-                        <input type="number" class="form-input" id="serviceScore" min="1" max="10" step="0.1" placeholder="SERVICE">
+                        <select class="form-select" id="serviceScore">
+                            <option value="">SERVICE</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                        </select>
                     </div>
                 </div>
             </div>
 
             <div class="form-group">
-                <label class="form-label">Price Per Person (USD)</label>
-                <input type="number" class="form-input" id="pricePerPerson" placeholder="35" min="1">
+                <label class="form-label">Price Per Person</label>
+                <select class="form-select" id="pricePerPerson">
+                    <option value="">Tap a ₿ tier</option>
+                    <option value="20">₿ — cheap (under $25)</option>
+                    <option value="40">₿₿ — moderate ($25–50)</option>
+                    <option value="80">₿₿₿ — pricey ($50–100)</option>
+                    <option value="160">₿₿₿₿ — splurge ($100+)</option>
+                </select>
             </div>
 
             <div class="form-group">
@@ -1678,10 +1721,10 @@
             <div class="form-group">
                 <label class="form-label">Price Range *</label>
                 <select class="form-select" id="addRestaurantPrice">
-                    <option value="$">$ - Cheap</option>
-                    <option value="$$" selected>$$ - Moderate</option>
-                    <option value="$$$">$$$ - Expensive</option>
-                    <option value="$$$$">$$$$ - Very Expensive</option>
+                    <option value="$">₿ - Cheap</option>
+                    <option value="$$" selected>₿₿ - Moderate</option>
+                    <option value="$$$">₿₿₿ - Expensive</option>
+                    <option value="$$$$">₿₿₿₿ - Very Expensive</option>
                 </select>
             </div>
             
@@ -1890,9 +1933,9 @@
             <div class="slider-group">
                 <div class="slider-label">
                     <span>Max Price Per Person</span>
-                    <span id="priceMaxValue">200</span>
+                    <span id="priceMaxValue">₿₿₿₿</span>
                 </div>
-                <input type="range" class="slider" id="priceMax" min="10" max="200" step="5" value="200" oninput="updateSliderValue('priceMaxValue', this.value)">
+                <input type="range" class="slider" id="priceMax" min="10" max="200" step="5" value="200" oninput="updatePriceSliderLabel(this.value)">
             </div>
 
             <div class="form-group">
@@ -2531,7 +2574,7 @@
 
                 <div style="background:var(--surface);border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:14px;">
                     <div class="price-row" style="font-weight:600;">${ratingLine}</div>
-                    <div class="price-row">${escapeHtml(r.priceRange || '')}${r.avgPrice ? ' · $' + Math.round(r.avgPrice) + ' per person' : ''}</div>
+                    <div class="price-row">${pipsToBtc(r.priceRange)}${r.avgPrice ? ' · ' + btcPips(r.avgPrice) + ' per person' : ''}</div>
                     <div class="price-row">${checkins.toLocaleString()} check-in${checkins === 1 ? '' : 's'}${r.checkins && n ? ' · ' + r.checkins.toLocaleString() + ' all-time' : ''}</div>
                     <div class="price-row" style="margin-top:8px;">${r.cuisine.map(c => `<span class="cuisine-tag">${c}</span>`).join('')}</div>
                     ${r.description ? `<div class="price-row" style="margin-top:10px;color:var(--text-light);">${escapeHtml(r.description)}</div>` : ''}
@@ -2747,7 +2790,7 @@
                 </div>
                 <div class="reel-info" onclick="reelOpenVenue(${i})">
                     <div class="reel-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">\u20bf</span>' : ''}</div>
-                    <div class="reel-meta">${'\u2605'.repeat(starCount(r.totalRating))} ${(r.totalRating || 0).toFixed(1)}/5 \u00b7 \ud83d\udccd ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))} \u00b7 ${escapeHtml(r.priceRange || '')}</div>
+                    <div class="reel-meta">${'\u2605'.repeat(starCount(r.totalRating))} ${(r.totalRating || 0).toFixed(1)}/5 \u00b7 \ud83d\udccd ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))} \u00b7 ${pipsToBtc(r.priceRange)}</div>
                     ${quote}
                     <div class="reel-hint">Tap for full page \u00b7 swipe up for the next spot</div>
                 </div>
@@ -3058,6 +3101,20 @@
         // the whole feed via '☆'.repeat(negative).
         function starCount(v) { return Math.max(0, Math.min(5, Math.floor(v || 0))); }
 
+        // Owner call Dec 6: prices shown as ₿ pips everywhere. Published events keep
+        // USD/person in l com.proofofeat.price (format unchanged) — display + input layer only.
+        function btcPips(usd) {
+            const v = Number(usd) || 0;
+            if (v <= 0) return '';
+            return '₿'.repeat(v <= 25 ? 1 : v <= 50 ? 2 : v <= 100 ? 3 : 4);
+        }
+
+        // Legacy '$'-tier string ('$$') -> same count of ₿ pips. Junk-free by construction.
+        function pipsToBtc(s) {
+            const m = String(s || '').match(/\$/g);
+            return m ? '₿'.repeat(Math.min(4, m.length)) : '';
+        }
+
         function venueCardHtml(r) {
             return `
                 <div class="restaurant-card venue-card" onclick="openVenueSmart(${escAttrJs(r.id)})">
@@ -3066,7 +3123,7 @@
                         <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
                         <div class="rating-stars">${'★'.repeat(starCount(r.totalRating))}${'☆'.repeat(5 - starCount(r.totalRating))} ${(r.totalRating || 0).toFixed(1)}/5</div>
-                        <div class="price-row">${escapeHtml(r.priceRange)} / $${r.avgPrice} per person</div>
+                        <div class="price-row">${pipsToBtc(r.priceRange)} · ${btcPips(r.avgPrice)} per person</div>
                     </div>
                 </div>
             `;
@@ -3283,6 +3340,10 @@
             document.getElementById(spanId).textContent = value;
         }
 
+        function updatePriceSliderLabel(v) {
+            document.getElementById('priceMaxValue').textContent = btcPips(parseFloat(v));
+        }
+
         function applyFilters() {
             currentFilter = {
                 tasteMin: parseFloat(document.getElementById('tasteMin').value),
@@ -3382,7 +3443,7 @@
                         <div class="restaurant-info">
                             <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                             <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
-                            <div class="price-row">${escapeHtml(r.priceRange)} | ${escapeHtml(r.cuisine.join(', '))}</div>
+                            <div class="price-row">${pipsToBtc(r.priceRange)} | ${escapeHtml(r.cuisine.join(', '))}</div>
                             <div class="scores-row">
                                 <span class="score-value">TASTE ${r.avgTaste.toFixed(1)}</span>
                                 <span class="score-value">ENVIRON ${r.avgEnviron.toFixed(1)}</span>
@@ -3559,7 +3620,7 @@
                             <div class="restaurant-info">
                                 <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                                 <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
-                                <div class="price-row">${escapeHtml(r.priceRange)} | ${escapeHtml(r.cuisine.join(', '))}</div>
+                                <div class="price-row">${pipsToBtc(r.priceRange)} | ${escapeHtml(r.cuisine.join(', '))}</div>
                             </div>
                         </div>
                     `).join('');
@@ -4716,11 +4777,11 @@
 
             const scoreOk = v => typeof v === 'number' && isFinite(v) && v >= 1 && v <= 10;
             if (!restaurantId || !scoreOk(taste) || !scoreOk(environ) || !scoreOk(service)) {
-                toast('Pick a restaurant and enter TASTE/ENVIRON/SERVICE scores from 1 to 10.', 'error');
+                toast('Pick a restaurant and tap TASTE/ENVIRON/SERVICE scores (1–10).', 'error');
                 return;
             }
             if (!(price > 0) || !isFinite(price)) {
-                toast('Enter a valid price per person (greater than 0).', 'error');
+                toast('Pick a ₿ price tier for this meal.', 'error');
                 return;
             }
             if (!text) {
