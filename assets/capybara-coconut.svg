@@ -20,10 +20,10 @@
   <path d="M64 77 L64 80" stroke="#5C3A22" stroke-width="2.6" stroke-linecap="round"/>
   <path d="M64 80 Q60 84 55.5 81.5" stroke="#5C3A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
   <path d="M64 80 Q68 84 72.5 81.5" stroke="#5C3A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <!-- coconut drink on the head: nut + red straw + leaf -->
-  <circle cx="62" cy="20" r="12.5" fill="#7B4A2A"/>
-  <path d="M52 14 Q62 9 72 14" stroke="#93603C" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-  <path d="M53 26 Q62 31 71 26" stroke="#63381D" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <path d="M66 12 L78 2" stroke="#E4393C" stroke-width="4.2" stroke-linecap="round"/>
-  <path d="M70 9 Q77 5 82 8" stroke="#5F9E4D" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <!-- coconut drink on the head: nut + straw (no leaf, cleaner) -->
+  <circle cx="63" cy="19" r="12" fill="#7B4A2A"/>
+  <path d="M54 13 Q63 9 72 13" stroke="#93603C" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  <path d="M55 25 Q63 29 71 25" stroke="#63381D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M66 9 L76 1" stroke="#E4393C" stroke-width="3.8" stroke-linecap="round"/>
+  <circle cx="58" cy="15" r="2.2" fill="#8F5A35" opacity="0.8"/>
 </svg>

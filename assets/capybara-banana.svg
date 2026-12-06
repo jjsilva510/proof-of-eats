@@ -20,9 +20,9 @@
   <path d="M64 77 L64 80" stroke="#5C3A22" stroke-width="2.6" stroke-linecap="round"/>
   <path d="M64 80 Q60 84 55.5 81.5" stroke="#5C3A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
   <path d="M64 80 Q68 84 72.5 81.5" stroke="#5C3A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <!-- banana draped across the head, overlapping the crown -->
-  <path d="M44 28 Q64 8 86 24 Q88 28 84 28 Q64 18 48 31 Q43 32 44 28 Z" fill="#F6C445"/>
-  <path d="M50 26 Q64 16 80 24" stroke="#E8AE2C" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <circle cx="45" cy="30" r="3" fill="#8A6B1F"/>
-  <circle cx="85" cy="26" r="2.4" fill="#7A5A18"/>
+  <!-- banana resting the other way: ends up, middle cradling the crown -->
+  <path d="M45 14 Q64 28 85 12 Q88 13 87 17 Q64 34 44 18 Q42 14 45 14 Z" fill="#F6C445"/>
+  <path d="M48 17 Q64 29 83 15" stroke="#E8AE2C" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <circle cx="44.5" cy="15.5" r="3" fill="#8A6B1F"/>
+  <circle cx="86.5" cy="14" r="2.4" fill="#7A5A18"/>
 </svg>
