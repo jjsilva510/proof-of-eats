@@ -2428,13 +2428,10 @@
             // events arrive). Venues first so live reviews can attach to registry spots.
             (async () => {
                 await refreshLiveVenues();
+                await restorePendingVenue('registry');
                 await refreshImportedVenues();
                 refreshLiveReviews(document.getElementById('relaySyncStatus'));
-                if (pendingRestoreVenue) {
-                    const rid = pendingRestoreVenue;
-                    pendingRestoreVenue = null;
-                    if (restaurants.find(x => x.id === rid)) openRestaurant(rid);
-                }
+                await restorePendingVenue('targeted');
             })();
         });
 
@@ -2520,6 +2517,24 @@
 
         function goBackFromRestaurant() {
             navigateTo('discover');
+        }
+
+        async function restorePendingVenue(via) {
+            // Owner call Dec 6: reload must land back on the venue you were reading.
+            if (!pendingRestoreVenue) return;
+            const rid = pendingRestoreVenue;
+            if (!restaurants.find(x => x.id === rid) && via === 'targeted') {
+                // Broad #t registry sync can miss one venue — ask relays for exactly this d-tag.
+                try {
+                    const results = await queryRelays(configuredRelays, { kinds: [VENUE_KIND], '#d': [rid], limit: 10 });
+                    const venues = results.flat().map(decodeVenueEvent).filter(v => v && v.id === rid);
+                    if (venues.length) mergeLiveVenues(venues);
+                } catch (e) { /* stays pending; nav will show Discover */ }
+            }
+            if (restaurants.find(x => x.id === rid)) {
+                pendingRestoreVenue = null;
+                openRestaurant(rid);
+            }
         }
 
         let fromRestaurantId = null;
