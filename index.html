@@ -1646,8 +1646,8 @@
             
             <div class="form-group">
                 <label class="form-label">Photo</label>
-                <button type="button" class="btn-secondary" style="width:100%;padding:22px 16px;font-size:16px;" onclick="pickRestaurantPhoto()">📷 Add photo from library</button>
-                <input type="file" id="addRestaurantPhotoFile" accept="image/*" style="display:none" onchange="onRestaurantPhotoPicked(this)">
+                <button type="button" class="btn-secondary" style="width:100%;padding:22px 16px;font-size:16px;" onclick="pickRestaurantPhoto()">📷 Add photos from library</button>
+                <input type="file" id="addRestaurantPhotoFile" accept="image/*" multiple style="display:none" onchange="onRestaurantPhotoPicked(this)">
                 <div id="addRestaurantPhotoPreview" class="media-previews" style="margin-top:8px;"></div>
             </div>
             
@@ -2850,7 +2850,7 @@
             const items = [];
             if (VIDEO_ENABLED && safeUrl(r.video)) items.push({ type: 'video', url: r.video, thumb: safeUrl(r.videoPoster || ''), caption: r.name });
             if (safeUrl(r.photo)) items.push({ type: 'image', url: r.photo, thumb: '', caption: r.name });
-            for (const g of (r.photos || [])) { if (safeUrl(g) && g !== r.photo) items.push({ type: 'image', url: g, thumb: '', caption: r.name + ' (demo gallery)' }); }
+            for (const g of (r.photos || [])) { if (safeUrl(g) && g !== r.photo) items.push({ type: 'image', url: g, thumb: '', caption: DEMO_TEST_PHOTOS.includes(g) ? r.name + ' (demo gallery)' : r.name }); }
             for (const rev of (reviewsFor || [])) {
                 for (const m of reviewMediaList(rev)) items.push({ type: m.type, url: m.url, thumb: m.thumb, caption: (rev.user || '') + ': ' + String(rev.text || '').slice(0, 120) });
             }
@@ -3578,7 +3578,7 @@
 
         // --- Add-restaurant photo picker: library first (owner call Dec 6, mobile
         // test). Upload runs inside addRestaurant via the same NIP-96 path as reviews.
-        let pendingVenuePhoto = null; // {file, objUrl}
+        let pendingVenuePhotos = []; // [{file, objUrl}] — multi-pick (owner call Dec 6)
 
         function pickRestaurantPhoto() {
             if (!nostrPublicKey) { toast('Create or import an identity first \u2014 uploads are signed with your key'); return; }
@@ -3586,28 +3586,34 @@
         }
 
         function onRestaurantPhotoPicked(input) {
-            const f = (input.files || [])[0];
+            const files = Array.from(input.files || []);
             input.value = '';
-            if (!f) return;
-            if (pendingVenuePhoto && pendingVenuePhoto.objUrl) URL.revokeObjectURL(pendingVenuePhoto.objUrl);
-            pendingVenuePhoto = { file: f, objUrl: URL.createObjectURL(f) };
+            for (const f of files) {
+                if (pendingVenuePhotos.length >= MAX_ATTACH_PHOTOS) { toast('Up to ' + MAX_ATTACH_PHOTOS + ' photos per restaurant', 'error'); break; }
+                pendingVenuePhotos.push({ file: f, objUrl: URL.createObjectURL(f) });
+            }
+            renderVenuePhotoPreview();
+        }
+
+        function removeRestaurantPhoto(i) {
+            const m = pendingVenuePhotos[i];
+            if (m && m.objUrl) URL.revokeObjectURL(m.objUrl);
+            pendingVenuePhotos.splice(i, 1);
             renderVenuePhotoPreview();
         }
 
         function clearRestaurantPhoto() {
-            if (pendingVenuePhoto && pendingVenuePhoto.objUrl) URL.revokeObjectURL(pendingVenuePhoto.objUrl);
-            pendingVenuePhoto = null;
+            pendingVenuePhotos.forEach(m => { if (m.objUrl) URL.revokeObjectURL(m.objUrl); });
+            pendingVenuePhotos = [];
             renderVenuePhotoPreview();
         }
 
         function renderVenuePhotoPreview() {
             const wrap = document.getElementById('addRestaurantPhotoPreview');
             if (!wrap) return;
-            // objUrl is a locally created blob from the user's own pick (trusted) —
+            // objUrls are locally created blobs from the user's own picks (trusted) —
             // escapeHtml is enough; safeUrl would strip blob:.
-            wrap.innerHTML = pendingVenuePhoto
-                ? `<div class="media-prev"><img src="${escapeHtml(pendingVenuePhoto.objUrl)}" alt="Selected photo"><button class="media-x" onclick="clearRestaurantPhoto()">\u2715</button><span class="media-size">${(pendingVenuePhoto.file.size / 1048576).toFixed(1)}MB</span></div>`
-                : '';
+            wrap.innerHTML = pendingVenuePhotos.map((m, i) => `<div class="media-prev"><img src="${escapeHtml(m.objUrl)}" alt="Selected photo"><button class="media-x" onclick="removeRestaurantPhoto(${i})">\u2715</button><span class="media-size">${(m.file.size / 1048576).toFixed(1)}MB</span></div>`).join('');
         }
 
         // --- City autofill via device GPS (owner call Dec 6 — fewer questions on
@@ -3662,7 +3668,6 @@
             const cuisineInput = document.getElementById('addRestaurantCuisine').value.trim();
             const category = document.getElementById('addRestaurantCategory').value;
             const priceRange = document.getElementById('addRestaurantPrice').value;
-            let photoUrl = ''; // photo is library-only now (owner call Dec 6) — set by the NIP-96 upload below
             const description = document.getElementById('addRestaurantDescription').value.trim();
             const website = document.getElementById('addRestaurantWebsite').value.trim();
             const acceptsBtc = document.getElementById('addRestaurantAcceptsBtc').checked;
@@ -3672,25 +3677,28 @@
                 return;
             }
 
-            // Library pick: downscale + NIP-96 upload before anything else — same
-            // rule as reviews: a failure aborts so a venue never loses its photo.
-            if (pendingVenuePhoto) {
+            // Library picks: downscale + NIP-96 upload each (progress on the button)
+            // — same rule as reviews: a failure aborts so a venue never loses a photo.
+            const venuePhotoUrls = [];
+            if (pendingVenuePhotos.length) {
                 const addBtn = document.getElementById('addRestaurantBtn');
-                if (addBtn) { addBtn.disabled = true; addBtn.textContent = 'Uploading photo\u2026'; }
-                try {
-                    const blob = await downscaleImageFile(pendingVenuePhoto.file);
-                    const up = await nip96Upload(blob, 'photo.jpg', 'image/jpeg');
-                    photoUrl = up.url || photoUrl;
-                } catch (e) {
-                    if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Restaurant'; }
-                    toast('Photo upload failed: ' + e.message + ' \u2014 restaurant NOT added, your form is kept.', 'error');
-                    return;
+                for (let mi = 0; mi < pendingVenuePhotos.length; mi++) {
+                    if (addBtn) { addBtn.disabled = true; addBtn.textContent = `Uploading photo ${mi + 1}/${pendingVenuePhotos.length}\u2026`; }
+                    try {
+                        const blob = await downscaleImageFile(pendingVenuePhotos[mi].file);
+                        const up = await nip96Upload(blob, 'photo.jpg', 'image/jpeg');
+                        if (up.url) venuePhotoUrls.push(up.url);
+                    } catch (e) {
+                        if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Restaurant'; }
+                        toast('Photo upload failed: ' + e.message + ' \u2014 restaurant NOT added, your form is kept.', 'error');
+                        return;
+                    }
                 }
                 if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Restaurant'; }
             }
 
             const cuisine = cuisineInput.split(',').map(c => c.trim()).filter(c => c);
-            const photo = photoUrl || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400';
+            const photo = venuePhotoUrls[0] || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400';
 
             // Generate unique ID
             const restaurantId = name.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Date.now();
@@ -3705,6 +3713,7 @@
                 category,
                 priceRange,
                 photo,
+                photos: venuePhotoUrls,
                 description: description || 'No description available',
                 website: website || '#',
                 acceptsBtc,
@@ -4228,7 +4237,7 @@
                 ['t', rest.category || 'food']
             ];
             (rest.cuisine || []).forEach(c => tags.push(['t', c]));
-            if (rest.photo) tags.push(['image', rest.photo]);
+            [...new Set([rest.photo || ''].concat(rest.photos || []).filter(u => u))].forEach(u => tags.push(['image', u]));
             if (rest.video) tags.push(['video', rest.video, rest.videoPoster || '']);
             if (rest.website && rest.website !== '#') tags.push(['web', rest.website]);
             const loc = [rest.address, rest.neighborhood, rest.city].filter(Boolean).join(', ');
@@ -4238,6 +4247,7 @@
                 location: rest.location || '', address: rest.address || '',
                 cuisine: rest.cuisine || [], category: rest.category || 'food',
                 priceRange: rest.priceRange || '$$', photo: rest.photo || '',
+                photos: rest.photos || [],
                 video: rest.video || '', videoPoster: rest.videoPoster || '',
                 description: rest.description || '', website: rest.website || '#',
                 acceptsBtc: !!rest.acceptsBtc
@@ -4275,6 +4285,7 @@
                     category: data.category || 'food',
                     priceRange: data.priceRange || '$$',
                     photo: data.photo || '',
+                    photos: Array.isArray(data.photos) ? data.photos : [],
                     video: data.video || ((ev.tags || []).find(t => t[0] === 'video') || [])[1] || '',
                     videoPoster: data.videoPoster || '',
                     description: data.description || '',

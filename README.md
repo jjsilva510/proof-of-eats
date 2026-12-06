@@ -29,12 +29,12 @@ NIP-23 article firehose within hours. Events published before this tag existed a
     ["title", "<venue name>"],
     ["t", "<category>"],          // food | cafe | bar | ...
     ["t", "<cuisine>", ...],      // repeated per cuisine
-    ["image", "<photo url>"],
+    ["image", "<photo url>"],     // repeated: photo + photos[] gallery (deduped)
     ["video", "<cover video url>", "<poster url>"],
     ["web", "<website>"],
     ["location", "<address, neighborhood, city>"]
   ],
-  "content": "<JSON venue record: name, neighborhood, city, location, address, cuisine[], category, priceRange, photo, description, website, acceptsBtc>"
+  "content": "<JSON venue record: name, neighborhood, city, location, address, cuisine[], category, priceRange, photo, photos[], description, website, acceptsBtc>"
 }
 ```
 
