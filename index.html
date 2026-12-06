@@ -1564,11 +1564,18 @@
             
             <div id="reviewLoginStatus"></div>
             
-            <div class="form-group">
+            <div class="form-group" id="reviewVenueGroup">
                 <label class="form-label">Restaurant</label>
                 <select class="form-select" id="reviewRestaurant">
                     <option value="">Select a restaurant...</option>
                 </select>
+            </div>
+            <div class="form-group" id="reviewVenueChip" style="display:none;">
+                <label class="form-label">Reviewing</label>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <b id="reviewVenueName" style="font-size:15px;flex:1;min-width:0;"></b>
+                    <button type="button" class="action-btn" onclick="revealReviewVenue()">Change</button>
+                </div>
             </div>
 
             <div class="form-group">
@@ -2527,9 +2534,26 @@
         function writeReviewForRestaurant(restaurantId) {
             fromRestaurantId = restaurantId;
             navigateTo('review');
+            populateRestaurantSelect();
             const select = document.getElementById('reviewRestaurant');
             if (select) select.value = restaurantId;
+            showReviewVenueChip(restaurantId);
             window.scrollTo(0, 0);
+        }
+
+        // Owner call Dec 6: tapping a venue's Review means the review is FOR that venue —
+        // show its name instead of asking again. Registry merges re-run populate, which
+        // used to silently reset the select; the chip + re-apply guard fix that.
+        function showReviewVenueChip(restaurantId) {
+            const nameEl = document.getElementById('reviewVenueName');
+            if (nameEl) nameEl.textContent = (restaurants.find(r => r.id === restaurantId) || {}).name || '';
+            document.getElementById('reviewVenueChip').style.display = '';
+            document.getElementById('reviewVenueGroup').style.display = 'none';
+        }
+
+        function revealReviewVenue() {
+            document.getElementById('reviewVenueGroup').style.display = '';
+            document.getElementById('reviewVenueChip').style.display = 'none';
         }
 
         function renderRestaurantDetail(r) {
@@ -3235,6 +3259,9 @@
                 option.textContent = r.name;
                 select.appendChild(option);
             });
+            if (!select.value && fromRestaurantId && restaurants.some(r => r.id === fromRestaurantId)) {
+                select.value = fromRestaurantId;
+            }
         }
 
         // Filters
@@ -4948,6 +4975,9 @@
                 
                 // Clear form
                 document.getElementById('reviewRestaurant').value = '';
+                fromRestaurantId = null;
+                document.getElementById('reviewVenueChip').style.display = 'none';
+                document.getElementById('reviewVenueGroup').style.display = '';
                 document.getElementById('tasteScore').value = '';
                 document.getElementById('environScore').value = '';
                 document.getElementById('serviceScore').value = '';
