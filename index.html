@@ -4894,7 +4894,16 @@
                 });
                 if (userProfile?.lud16) event.tags.push(['zap', userProfile.lud16]);
 
-                const signedEvent = await signWithActiveIdentity(event);
+                // Owner QA Dec 6 (iOS signer sheet can sit behind the open keyboard):
+                // blur first so the extension's approval popup is fully tappable, tell the
+                // user what's pending, and give up with a clear error instead of hanging.
+                if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+                if (btn) { btn.disabled = true; btn.textContent = 'Waiting for approval\u2026'; }
+                let signTimer;
+                const signedEvent = await Promise.race([
+                    signWithActiveIdentity(event),
+                    new Promise((_, rej) => { signTimer = setTimeout(() => rej(new Error('no approval within 90s \u2014 keep the popup open and tap \u2713')), 90000); })
+                ]).finally(() => clearTimeout(signTimer));
                 const pubResults = await publishToRelays(signedEvent, configuredRelays);
                 const okCount = pubResults.filter(r => r.ok).length;
                 const publishMsg = okCount > 0
