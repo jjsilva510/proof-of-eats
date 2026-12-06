@@ -1724,7 +1724,7 @@
                     <span id="settingsIdentityName" style="font-weight:600;">Not signed in</span>
                     <span style="display:flex;align-items:center;gap:8px;">
                         <span class="badge" id="settingsMode">—</span>
-                        <button class="btn-secondary" id="settingsConnectBtn" onclick="connectAlbySmart()" style="display:none;padding:6px 12px;font-size:12px;">Connect Alby</button>
+                        <button class="btn-secondary" id="settingsConnectBtn" onclick="connectAlbySmart()" style="display:none;padding:6px 12px;font-size:12px;">Connect extension</button>
                     </span>
                 </div>
                 <div style="margin-top:10px;font-size:12px;color:var(--text-light);">Public key (share this):</div>
@@ -3477,7 +3477,7 @@
                 }
                 
                 const profileName = userProfile?.name || `User ${nostrPublicKey.substring(0, 8)}`;
-                const modeLabel = authMode === 'embedded' ? ' · in-app key' : (authMode === 'extension' ? ' · Alby' : '');
+                const modeLabel = authMode === 'embedded' ? ' · in-app key' : (authMode === 'extension' ? ' · extension' : '');
                 const issueLine = (!userProfile || !userProfile.name) && lastProfileIssue
                     ? `<div style="font-size:12px;color:#a06a00;margin-top:8px;">${escapeHtml(lastProfileIssue)}</div>`
                     : '';
@@ -3668,6 +3668,15 @@
                 }).catch(() => {});
             }
 
+            if (authMode === 'embedded' && !window.nostr) {
+                // NIP-07 extensions (e.g. Nostr Build Shack in iOS Safari) can
+                // inject after load — re-render Settings once one shows up so
+                // the "Use extension instead" switch appears.
+                waitForNostrExtension(3000).then(found => {
+                    if (found && authMode === 'embedded' && typeof renderSettings === 'function') renderSettings();
+                });
+            }
+
             if (!authMode && !nostrPublicKey && !window.nostr) {
                 // Extension may still be injecting — connect when it shows up
                 // (same flow a manual refresh triggers, including Alby's prompt).
@@ -3689,7 +3698,7 @@
                         updateProfile();
                         updateReviewLoginStatus();
                         if (typeof renderSettings === 'function') renderSettings();
-                        toast('Alby detected \u2014 connected \u2713');
+                        toast('Extension connected \u2713');
                         fetchProfile(pk).then(p => { if (p) { userProfile = p; persistAuth(); updateProfile(); } }).catch(() => {});
                     }).catch(() => { /* user declined the prompt */ });
                 });
@@ -3770,20 +3779,25 @@
         // briefly if it's still waking up, and as a last resort do exactly what
         // fixed it manually — reload ONCE (sessionStorage guard prevents loops).
         async function connectAlbySmart() {
-            if (nostrPublicKey && authMode === 'extension') { toast('Already connected via Alby \u2713'); return; }
-            if (window.nostr) { await connectNostr(); return; }
-            if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
-                toast('Mobile browsers cannot run the Alby extension — use your in-app identity, or import your existing key (nsec) in Settings.', 'error');
+            if (nostrPublicKey && authMode === 'extension') { toast('Already connected via extension \u2713'); return; }
+            if (window.nostr) {
+                // Switching away from an embedded key drops its nsec from this browser — confirm first.
+                if (authMode === 'embedded' && !confirm("Switch to the extension? Your in-app key will be removed from this browser — copy its backup in Settings first if you haven't.")) return;
+                await connectNostr();
                 return;
             }
-            toast('Looking for Alby\u2026');
+            if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+                toast('No Nostr extension detected. iPhone Safari: enable it for this site (aA menu → Extensions) and reload — or use your in-app identity / import your nsec in Settings.', 'error');
+                return;
+            }
+            toast('Looking for your Nostr extension…');
             const found = await waitForNostrExtension(2500);
             if (found) { await connectNostr(); return; }
             let reloaded = false;
             try { reloaded = sessionStorage.getItem('gs_ext_reload') === '1'; } catch (e) { }
             if (reloaded) {
                 try { sessionStorage.removeItem('gs_ext_reload'); } catch (e) { }
-                toast('Alby not detected after reload \u2014 is the extension installed and enabled for this site?', 'error');
+                toast('No extension detected after reload — enable it for this site (Safari: aA menu → Extensions), then retry.', 'error');
                 return;
             }
             try { sessionStorage.setItem('gs_ext_reload', '1'); } catch (e) { }
@@ -3792,7 +3806,7 @@
 
         async function connectNostr() {
             if (!window.nostr) {
-                toast('No Nostr extension found. Install Alby (https://getalby.com) — or tap "Create free identity" to make one right here.');
+                toast('No Nostr extension found. Desktop: install Alby (getalby.com). iPhone Safari: Nostr Build Shack or Nostore — or create a free identity right here.');
                 return;
             }
             try {
@@ -3804,7 +3818,7 @@
                 updateReviewLoginStatus();
                 if (typeof renderSettings === 'function') renderSettings();
                 const profileName = userProfile?.name ? userProfile.name : 'your Nostr account';
-                toast(`Connected to ${profileName} via Alby ✓`);
+                toast(`Connected to ${profileName} via your extension ✓`);
             } catch (e) {
                 toast('Connection cancelled or failed: ' + e.message);
             }
@@ -4323,7 +4337,7 @@
             box.style.display = hidden ? 'block' : 'none';
         }
         function copySecretKey() {
-            if (!embeddedNsec) { toast('No in-app key — if you used Alby, the key stays in the extension.'); return; }
+            if (!embeddedNsec) { toast('No in-app key — if you signed in with an extension, the key stays there.'); return; }
             copyText(nsecDisplay(embeddedNsec));
             toast('Private key copied — store it in your keychain / password manager 🔑');
         }
@@ -4363,13 +4377,23 @@
                 el('settingsIdentityName').style.cursor = '';
                 el('settingsIdentityName').removeAttribute('title');
                 const scbIn = el('settingsConnectBtn');
-                if (scbIn) scbIn.style.display = 'none';
+                if (scbIn) {
+                    // Owner ask (Dec 6): iPhone Safari CAN run NIP-07 extensions
+                    // (Nostr Build Shack / Nostore). Embedded key active while an
+                    // extension is live -> offer the switch (connectAlbySmart confirms).
+                    if (authMode === 'embedded' && window.nostr) {
+                        scbIn.textContent = 'Use extension instead';
+                        scbIn.style.display = 'inline-block';
+                    } else {
+                        scbIn.style.display = 'none';
+                    }
+                }
                 el('settingsNpub').textContent = npubDisplay(nostrPublicKey);
                 el('settingsMode').textContent = authMode === 'embedded' ? 'In-app key' : 'NIP-07 extension';
                 el('settingsMode').style.background = '#e8f5e9';
                 el('settingsKeyStatus').textContent = authMode === 'embedded'
                     ? 'Private key is stored only in this browser. Back it up below — or save it into your password manager / OS keychain.'
-                    : 'Your key stays inside the extension (Alby). Nothing secret is stored here.';
+                    : 'Your key stays inside your Nostr extension. Nothing secret is stored here.';
             } else {
                 el('settingsIdentityName').textContent = 'Not signed in';
                 el('settingsNpub').textContent = '—';
@@ -4379,7 +4403,7 @@
                 // Jeffrey's ask (Dec 5): the "Not signed in" area itself is the connect button.
                 el('settingsIdentityName').onclick = connectAlbySmart;
                 el('settingsIdentityName').style.cursor = 'pointer';
-                el('settingsIdentityName').title = 'Click to connect Alby \u2014 waits for the extension and reloads once if needed';
+                el('settingsIdentityName').title = 'Click to connect your Nostr extension — waits and reloads once if needed';
                 const scb = el('settingsConnectBtn');
                 if (scb) scb.style.display = 'inline-block';
             }
@@ -4388,7 +4412,7 @@
         function loginCtaHtml() {
             // Alby button is ALWAYS shown: the extension may simply be late to
             // inject, and connectAlbySmart handles wait/reload fallbacks.
-            const albyBtn = '<button class="btn-secondary" onclick="connectAlbySmart()" style="flex:1;">Connect Alby</button>';
+            const albyBtn = '<button class="btn-secondary" onclick="connectAlbySmart()" style="flex:1;">Connect extension</button>';
             return '<div class="cta-banner">'
                 + '<div style="font-weight:600;margin-bottom:6px;">\u2728 No login needed</div>'
                 + '<div style="margin-bottom:10px;color:var(--text-muted);">Create a free Nostr identity right here \u2014 your key stays on this device, and you can back it up anytime in Settings.</div>'
@@ -4475,7 +4499,7 @@
         function updateReviewLoginStatus() {
             const container = document.getElementById('reviewLoginStatus');
             if (nostrPublicKey) {
-                const mode = authMode === 'embedded' ? ' with your in-app identity' : ' via Alby';
+                const mode = authMode === 'embedded' ? ' with your in-app identity' : ' via your extension';
                 container.innerHTML = '<div class="connected-badge">✓ Connected' + mode + ' — ready to publish</div>';
                 document.getElementById('submitReviewBtn').disabled = false;
             } else {
