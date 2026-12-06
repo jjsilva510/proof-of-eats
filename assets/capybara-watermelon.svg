@@ -20,9 +20,11 @@
   <path d="M64 77 L64 80" stroke="#5C3A22" stroke-width="2.6" stroke-linecap="round"/>
   <path d="M64 80 Q60 84 55.5 81.5" stroke="#5C3A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
   <path d="M64 80 Q68 84 72.5 81.5" stroke="#5C3A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <!-- banana resting the other way: ends up, middle cradling the crown -->
-  <path d="M45 14 Q64 28 85 12 Q88 13 87 17 Q64 34 44 18 Q42 14 45 14 Z" fill="#F6C445"/>
-  <path d="M48 17 Q64 29 83 15" stroke="#E8AE2C" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <circle cx="44.5" cy="15.5" r="3" fill="#8A6B1F"/>
-  <circle cx="86.5" cy="14" r="2.4" fill="#7A5A18"/>
+  <!-- watermelon wedge perched on the head -->
+  <path d="M45.5 27 Q64 34.5 82.5 27 L84 30.5 Q64 38.5 44 30.5 Z" fill="#3FA34D"/>
+  <path d="M47 24 Q64 31 81 24 L82.5 27 Q64 34.5 45.5 27 Z" fill="#FDF6EC"/>
+  <path d="M64 6 L81 24 Q64 31 47 24 Z" fill="#F2607A"/>
+  <ellipse cx="58" cy="20" rx="1.6" ry="2.4" fill="#2B1B12" transform="rotate(-12 58 20)"/>
+  <ellipse cx="69" cy="18" rx="1.6" ry="2.4" fill="#2B1B12" transform="rotate(10 69 18)"/>
+  <ellipse cx="64" cy="25.5" rx="1.6" ry="2.4" fill="#2B1B12"/>
 </svg>
