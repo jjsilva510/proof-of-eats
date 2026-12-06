@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <clipPath id="bgc"><circle cx="64" cy="64" r="64"/></clipPath>
+  <circle cx="64" cy="64" r="64" fill="#FBEFDD"/>
+  <g clip-path="url(#bgc)">
+    <path d="M22 128 Q22 100 64 100 Q106 100 106 128 Z" fill="#A97444"/>
+  </g>
+  <circle cx="39" cy="37" r="9.5" fill="#8F5E33"/>
+  <circle cx="89" cy="37" r="9.5" fill="#8F5E33"/>
+  <circle cx="39" cy="37" r="4.5" fill="#6E4726"/>
+  <circle cx="89" cy="37" r="4.5" fill="#6E4726"/>
+  <rect x="26" y="31" width="76" height="71" rx="32" fill="#B5793F"/>
+  <rect x="41" y="66" width="46" height="33" rx="16" fill="#D3A26C"/>
+  <path d="M40 56 Q45.5 60 51 56" stroke="#3B2313" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+  <path d="M77 56 Q82.5 60 88 56" stroke="#3B2313" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+  <circle cx="35.5" cy="70" r="5.5" fill="#F4A7B9" opacity="0.8"/>
+  <circle cx="92.5" cy="70" r="5.5" fill="#F4A7B9" opacity="0.8"/>
+  <ellipse cx="64" cy="71.5" rx="7" ry="5.4" fill="#5C3A22"/>
+  <circle cx="61.5" cy="71" r="1.1" fill="#3B2313"/>
+  <circle cx="66.5" cy="71" r="1.1" fill="#3B2313"/>
+  <path d="M64 77 L64 80" stroke="#5C3A22" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M64 80 Q60 84 55.5 81.5" stroke="#5C3A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M64 80 Q68 84 72.5 81.5" stroke="#5C3A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <!-- coconut drink on the head: nut + red straw + leaf -->
+  <circle cx="62" cy="20" r="12.5" fill="#7B4A2A"/>
+  <path d="M52 14 Q62 9 72 14" stroke="#93603C" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  <path d="M53 26 Q62 31 71 26" stroke="#63381D" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M66 12 L78 2" stroke="#E4393C" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M70 9 Q77 5 82 8" stroke="#5F9E4D" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+</svg>

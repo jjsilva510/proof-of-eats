@@ -2,12 +2,8 @@
   <clipPath id="bgc"><circle cx="64" cy="64" r="64"/></clipPath>
   <circle cx="64" cy="64" r="64" fill="#FBEFDD"/>
   <g clip-path="url(#bgc)">
-    <!-- shoulders -->
+    <!-- bare shoulders, no clothes (owner call Dec 6) -->
     <path d="M22 128 Q22 100 64 100 Q106 100 106 128 Z" fill="#A97444"/>
-    <!-- bandana: scarf band + knot + tails -->
-    <path d="M25 114 Q64 98 103 114 L103 128 L25 128 Z" fill="#E4393C"/>
-    <circle cx="64" cy="110" r="6" fill="#C62F32"/>
-    <path d="M60 114 L54 126 M68 114 L74 126" stroke="#C62F32" stroke-width="4.5" stroke-linecap="round"/>
   </g>
   <!-- ears -->
   <circle cx="39" cy="37" r="9.5" fill="#8F5E33"/>
@@ -32,9 +28,7 @@
   <path d="M64 77 L64 80.5" stroke="#5C3A22" stroke-width="2.6" stroke-linecap="round"/>
   <path d="M64 80.5 Q60 84.5 55.5 82" stroke="#5C3A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
   <path d="M64 80.5 Q68 84.5 72.5 82" stroke="#5C3A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <!-- chibi buck teeth peeking at the muzzle bottom -->
-  <rect x="60.2" y="89" width="3.6" height="5.5" rx="1.2" fill="#FFF8EC"/>
-  <rect x="64.2" y="89" width="3.6" height="5.5" rx="1.2" fill="#FFF8EC"/>
+  <!-- gentle closed smile, no teeth (owner call Dec 6) -->
   <!-- mikan resting on the head -->
   <circle cx="64" cy="21" r="11" fill="#F59E2D"/>
   <circle cx="60" cy="17.5" r="3.2" fill="#FBBF63" opacity="0.85"/>
