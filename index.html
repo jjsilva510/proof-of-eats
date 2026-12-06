@@ -1650,18 +1650,11 @@
             </div>
             
             <div class="form-group">
-                <label class="form-label">Neighborhood *</label>
-                <input type="text" class="form-input" id="addRestaurantNeighborhood" placeholder="e.g., Chinatown">
-            </div>
-            
-            <div class="form-group">
                 <label class="form-label">City *</label>
-                <input type="text" class="form-input" id="addRestaurantCity" placeholder="e.g., New York">
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label">Cuisine (comma separated) *</label>
-                <input type="text" class="form-input" id="addRestaurantCuisine" placeholder="e.g., Italian, Pizza">
+                <div class="row-action">
+                    <input type="text" class="form-input" id="addRestaurantCity" placeholder="e.g., New York">
+                    <button type="button" class="submit-btn" id="cityGeoBtn" onclick="geoFillCity()">📍 Use my location</button>
+                </div>
             </div>
 
             <div class="form-group">
@@ -1690,25 +1683,31 @@
                 <button type="button" class="btn-secondary" style="width:100%;" onclick="pickRestaurantPhoto()">📷 Add photo from library</button>
                 <input type="file" id="addRestaurantPhotoFile" accept="image/*" style="display:none" onchange="onRestaurantPhotoPicked(this)">
                 <div id="addRestaurantPhotoPreview" class="media-previews" style="margin-top:8px;"></div>
-                <details style="margin-top:8px;">
-                    <summary style="font-size:12px;color:var(--text-muted);cursor:pointer;">…or paste image URL</summary>
-                    <input type="text" class="form-input" id="addRestaurantPhoto" placeholder="https://..." style="margin-top:6px;">
-                </details>
             </div>
             
+            <details style="margin:14px 0;">
+                <summary style="font-size:13px;color:var(--text-muted);cursor:pointer;font-weight:600;padding:4px 0;">Advanced — optional</summary>
+                <div class="form-group" style="margin-top:10px;">
+                    <label class="form-label">Neighborhood</label>
+                    <input type="text" class="form-input" id="addRestaurantNeighborhood" placeholder="e.g., Chinatown">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Cuisine (comma separated)</label>
+                    <input type="text" class="form-input" id="addRestaurantCuisine" placeholder="e.g., Italian, Pizza">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" id="addRestaurantDescription" placeholder="Tell us about this place..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Website</label>
+                    <input type="text" class="form-input" id="addRestaurantWebsite" placeholder="https://...">
+                </div>
+            </details>
             <div class="form-group">
-                <label class="form-label">Description</label>
-                <textarea class="form-textarea" id="addRestaurantDescription" placeholder="Tell us about this place..."></textarea>
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label">Website</label>
-                <input type="text" class="form-input" id="addRestaurantWebsite" placeholder="https://...">
-            </div>
-            <div class="form-group">
-                <label class="form-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;">
-                    <input type="checkbox" id="addRestaurantAcceptsBtc" style="width:auto;margin:0;"> This place accepts Bitcoin
-                    <span class="btc-badge" style="font-size:11px;">₿</span>
+                <label class="form-label" for="addRestaurantAcceptsBtc" style="display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;font-size:15px;width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;box-sizing:border-box;">
+                    <input type="checkbox" id="addRestaurantAcceptsBtc" style="width:20px;height:20px;margin:0;flex:0 0 auto;"> This place accepts Bitcoin
+                    <span class="btc-badge" style="font-size:13px;">₿</span>
                 </label>
             </div>
             
@@ -2005,10 +2004,21 @@
             } catch (e) {}
             return 'User ' + String(pk || '').substring(0, 8);
         }
-        // GrubSeal default avatar: chibi capybara mascot (owner call Dec 6) —
-        // zen eyes, mikan on head, red bandana. assets/capybara.svg
-        const GS_MASCOT = 'assets/capybara.svg';
-        function mascotImg() { return '<img src="' + GS_MASCOT + '" alt="GrubSeal mascot">'; }
+        // GrubSeal default avatar: chibi capybara mascot (owner calls Dec 6) —
+        // zen eyes, bare shoulders, fruit balanced on the head; fruit rotates
+        // between mikan / banana / coconut. Chosen by pubkey hash so the same
+        // user keeps the same mascot across re-renders (no flicker).
+        const GS_MASCOTS = ['assets/capybara.svg', 'assets/capybara-banana.svg', 'assets/capybara-coconut.svg'];
+        function mascotSrc() {
+            var t = String(nostrPublicKey || '');
+            if (!t) {
+                try { t = sessionStorage.getItem('gs_mascot_seed') || ''; if (!t) { t = String(Math.random()); sessionStorage.setItem('gs_mascot_seed', t); } } catch (e) { t = 'a'; }
+            }
+            var h = 0;
+            for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+            return GS_MASCOTS[h % GS_MASCOTS.length];
+        }
+        function mascotImg() { return '<img src="' + mascotSrc() + '" alt="GrubSeal mascot">'; }
         function avatarFor(pk, picture) {
             var pic = safeUrl(picture);
             if (pic) return '<img src="' + escapeHtml(pic) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.remove()">';
@@ -3600,6 +3610,45 @@
                 : '';
         }
 
+        // --- City autofill via device GPS (owner call Dec 6 — fewer questions on
+        // mobile). geolocation prompts for permission on tap; reverse-geocoded via
+        // Nominatim (no key, CORS-open). Needs a secure origin: works on https
+        // (prod/tunnel), fails honestly with a toast on plain-LAN http.
+        function geoFillCity() {
+            const btn = document.getElementById('cityGeoBtn');
+            const GEO_LABEL = '📍 Use my location';
+            const set = (txt) => { if (btn) { btn.textContent = txt; btn.disabled = (txt !== GEO_LABEL); } };
+            if (!navigator.geolocation) { toast('This browser can\'t share location — type the city instead', 'error'); return; }
+            set('Locating\u2026');
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                try {
+                    const { latitude, longitude } = pos.coords;
+                    const res = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='
+                        + latitude.toFixed(5) + '&lon=' + longitude.toFixed(5) + '&zoom=12&accept-language=en');
+                    if (!res.ok) throw new Error('geocoder HTTP ' + res.status);
+                    const j = await res.json();
+                    const a = j.address || {};
+                    const city = a.city || a.town || a.village || a.municipality || a.city_district || a.county || '';
+                    const hood = a.suburb || a.neighbourhood || a.quarter || a.residential || a.city_block || '';
+                    if (!city) throw new Error('no city in geocode result');
+                    const cityInput = document.getElementById('addRestaurantCity');
+                    if (cityInput) cityInput.value = city;
+                    if (hood) {
+                        const n = document.getElementById('addRestaurantNeighborhood');
+                        if (n && !n.value.trim()) n.value = hood; // only fills the Advanced box if untouched
+                    }
+                    set(GEO_LABEL);
+                    toast(hood ? 'Filled: ' + hood + ', ' + city : 'City filled: ' + city);
+                } catch (e) {
+                    set(GEO_LABEL);
+                    toast('Couldn\'t resolve your location (' + e.message + ') — type the city', 'error');
+                }
+            }, (err) => {
+                set(GEO_LABEL);
+                toast(err && err.code === 1 ? 'Location permission denied — type the city' : 'Location unavailable — type the city', 'error');
+            }, { timeout: 12000, maximumAge: 300000 });
+        }
+
         // Add Restaurant
         async function addRestaurant() {
             if (!nostrPublicKey) {
@@ -3613,13 +3662,13 @@
             const cuisineInput = document.getElementById('addRestaurantCuisine').value.trim();
             const category = document.getElementById('addRestaurantCategory').value;
             const priceRange = document.getElementById('addRestaurantPrice').value;
-            let photoUrl = document.getElementById('addRestaurantPhoto').value.trim();
+            let photoUrl = ''; // photo is library-only now (owner call Dec 6) — set by the NIP-96 upload below
             const description = document.getElementById('addRestaurantDescription').value.trim();
             const website = document.getElementById('addRestaurantWebsite').value.trim();
             const acceptsBtc = document.getElementById('addRestaurantAcceptsBtc').checked;
 
-            if (!name || !neighborhood || !city || !cuisineInput) {
-                toast('Please fill in all required fields (Name, Neighborhood, City, Cuisine)');
+            if (!name || !city) {
+                toast('Just Name and City — tap 📍 to fill City');
                 return;
             }
 
@@ -3651,7 +3700,7 @@
                 name,
                 neighborhood,
                 city,
-                location: `${city}, ${neighborhood}`,
+                location: [city, neighborhood].filter(Boolean).join(', '),
                 cuisine,
                 category,
                 priceRange,
@@ -3683,7 +3732,6 @@
             document.getElementById('addRestaurantCuisine').value = '';
             document.getElementById('addRestaurantCategory').value = 'food';
             document.getElementById('addRestaurantPrice').value = '$$';
-            document.getElementById('addRestaurantPhoto').value = '';
             clearRestaurantPhoto();
             document.getElementById('addRestaurantDescription').value = '';
             document.getElementById('addRestaurantWebsite').value = '';
