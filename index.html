@@ -2342,12 +2342,18 @@
             renderReviews();
             populateRestaurantSelect();
             initAuth();
+            restoreLastPage();
             // Fold in real data from relays (non-blocking; demo data stays until
             // events arrive). Venues first so live reviews can attach to registry spots.
             (async () => {
                 await refreshLiveVenues();
                 await refreshImportedVenues();
                 refreshLiveReviews(document.getElementById('relaySyncStatus'));
+                if (pendingRestoreVenue) {
+                    const rid = pendingRestoreVenue;
+                    pendingRestoreVenue = null;
+                    if (restaurants.find(x => x.id === rid)) openRestaurant(rid);
+                }
             })();
         });
 
@@ -2387,6 +2393,32 @@
                 renderRestaurants();
                 renderReviews();
             }
+            // Owner call (Dec 6): a browser refresh should land where you left,
+            // not always Discover — remember the active page per tab.
+            try { sessionStorage.setItem('gs_last_page', page); } catch (e) { }
+        }
+
+        // Restore target for the line above. Live venues can arrive after first
+        // paint, so a restaurant page may have to wait for sync (pending flag).
+        let pendingRestoreVenue = null;
+        function restoreLastPage() {
+            let page = null;
+            try { page = sessionStorage.getItem('gs_last_page'); } catch (e) { }
+            if (!page || page === 'discover') return;
+            if (page === 'restaurant') {
+                let rid = null;
+                try { rid = sessionStorage.getItem('gs_last_restaurant'); } catch (e) { }
+                if (rid && restaurants.find(x => x.id === rid)) { openRestaurant(rid); return; }
+                pendingRestoreVenue = rid || null;
+                return;
+            }
+            if (!document.getElementById(page + 'Page')) return;
+            navigateTo(page);
+            if (page === 'search') {
+                // don't pop the mobile keyboard on every reload
+                const si = document.getElementById('searchInput');
+                if (si) si.blur();
+            }
         }
 
         // ===== Restaurant detail page =====
@@ -2395,6 +2427,7 @@
         function openRestaurant(restaurantId) {
             const r = restaurants.find(x => x.id === restaurantId);
             if (!r) { toast('Restaurant not found'); return; }
+            try { sessionStorage.setItem('gs_last_restaurant', restaurantId); } catch (e) { }
             document.querySelectorAll('.page').forEach(p => { if (p.classList.contains('active')) restaurantSourcePage = p.id.replace('Page', ''); });
             if (restaurantSourcePage === 'restaurant') restaurantSourcePage = 'discover';
             renderRestaurantDetail(r);
@@ -3482,7 +3515,7 @@
                 const issueLine = (!userProfile || !userProfile.name) && lastProfileIssue
                     ? `<div style="font-size:12px;color:#a06a00;margin-top:8px;">${escapeHtml(lastProfileIssue)}</div>`
                     : '';
-                document.getElementById('profileLoginStatus').innerHTML = `<div class="connected-badge">✓ Connected as ${escapeHtml(profileName)}${modeLabel}</div>${lightningHtml}${issueLine}<div class="btn-row"><button class="logout-btn" onclick="openProfileModal()" style="background:var(--surface);color:var(--primary-red);border:1px solid var(--primary-red);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">✏️ Edit profile</button><button class="logout-btn" onclick="refreshProfile()" title="Fetch profile from relays" style="background:var(--surface);color:var(--text-muted);border:1px solid var(--border);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">⟳ Refresh</button><button class="logout-btn" onclick="disconnectNostr()" style="background:#666;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">Sign out</button></div>`;
+                document.getElementById('profileLoginStatus').innerHTML = `<div class="connected-badge">✓ Connected as ${escapeHtml(profileName)}${modeLabel}</div>${lightningHtml}${issueLine}<div class="btn-row" style="justify-content:center;"><!-- owner call Dec 6: row centered + Refresh removed (browser reload does it) --><button class="logout-btn" onclick="openProfileModal()" style="background:var(--surface);color:var(--primary-red);border:1px solid var(--primary-red);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">✏️ Edit profile</button><button class="logout-btn" onclick="disconnectNostr()" style="background:#666;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">Sign out</button></div>`;
                 renderAddRestaurantStatus();
                 
                 const userReviews = reviews.filter(r => r.userPubkey === nostrPublicKey);
@@ -3706,18 +3739,6 @@
                     }).catch(() => { /* user declined the prompt */ });
                 });
             }
-        }
-
-        async function refreshProfile() {
-            if (!nostrPublicKey) return;
-            lastProfileIssue = null;
-            const p = await fetchProfile(nostrPublicKey);
-            if (p) {
-                userProfile = p;
-                persistAuth();
-            }
-            updateProfile();
-            if (typeof renderSettings === 'function') renderSettings();
         }
 
         function openProfileModal(showNudge) {
