@@ -1572,11 +1572,12 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Scores (1-10)</label>
+                <label class="form-label">Scores (0-10)</label>
                 <div class="score-inputs">
                     <div class="score-input-group">
                         <select class="form-select" id="tasteScore">
-                            <option value="">TASTE</option>
+                            <option value="" disabled hidden>TASTE</option>
+                            <option value="0">0</option>
                             <option value="1">1</option>
                             <option value="2">2</option>
                             <option value="3">3</option>
@@ -1591,7 +1592,8 @@
                     </div>
                     <div class="score-input-group">
                         <select class="form-select" id="environScore">
-                            <option value="">ENVIRON</option>
+                            <option value="" disabled hidden>ENVIRON</option>
+                            <option value="0">0</option>
                             <option value="1">1</option>
                             <option value="2">2</option>
                             <option value="3">3</option>
@@ -1606,7 +1608,8 @@
                     </div>
                     <div class="score-input-group">
                         <select class="form-select" id="serviceScore">
-                            <option value="">SERVICE</option>
+                            <option value="" disabled hidden>SERVICE</option>
+                            <option value="0">0</option>
                             <option value="1">1</option>
                             <option value="2">2</option>
                             <option value="3">3</option>
@@ -1625,7 +1628,7 @@
             <div class="form-group">
                 <label class="form-label">Price Per Person</label>
                 <select class="form-select" id="pricePerPerson">
-                    <option value="">Tap a ₿ tier</option>
+                    <option value="" disabled hidden>Tap a ₿ tier</option>
                     <option value="20">₿ — cheap (under $25)</option>
                     <option value="40">₿₿ — moderate ($25–50)</option>
                     <option value="80">₿₿₿ — pricey ($50–100)</option>
@@ -4792,9 +4795,9 @@
             const text = document.getElementById('reviewText').value;
             const photoInput = document.getElementById('photoUrls').value;
 
-            const scoreOk = v => typeof v === 'number' && isFinite(v) && v >= 1 && v <= 10;
+            const scoreOk = v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 10;
             if (!restaurantId || !scoreOk(taste) || !scoreOk(environ) || !scoreOk(service)) {
-                toast('Pick a restaurant and tap TASTE/ENVIRON/SERVICE scores (1–10).', 'error');
+                toast('Pick a restaurant and tap TASTE/ENVIRON/SERVICE scores (0–10).', 'error');
                 return;
             }
             if (!(price > 0) || !isFinite(price)) {
