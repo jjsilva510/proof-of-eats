@@ -4315,13 +4315,24 @@
         function mergeLiveReviews(live) {
             if (!live.length) return 0;
             let added = 0;
+            const touched = {};
             for (const rev of live) {
                 reviews.unshift(rev); added++;
                 const rest = restaurants.find(r => r.id === rev.restaurantId);
-                if (rest) recomputeVenueScores(rest);
+                if (rest) { recomputeVenueScores(rest); touched[rest.id] = true; }
             }
             renderRestaurants();
             renderReviews();
+            // Owner QA Dec 6: if the user opened a venue while sync was still running,
+            // its detail header still says "no ratings yet" — re-render it now that
+            // the scores exist. (renderReviews refreshes the list; the hero row didn't.)
+            let openId = null;
+            try { openId = sessionStorage.getItem('gs_last_restaurant'); } catch (e) {}
+            const rp = document.getElementById('restaurantPage');
+            if (openId && touched[openId] && rp && rp.classList.contains('active')) {
+                const v = restaurants.find(r => r.id === openId);
+                if (v) renderRestaurantDetail(v);
+            }
             return added;
         }
 
