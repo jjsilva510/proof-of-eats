@@ -1626,7 +1626,7 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Price Per Person</label>
+                <label class="form-label">Price</label>
                 <select class="form-select" id="pricePerPerson">
                     <option value="" selected disabled hidden>Tap a ₿ tier</option>
                     <option value="20">₿ — cheap (under $25)</option>
@@ -3269,6 +3269,7 @@
         // Exchange rate: interchangeable base + sats (⚡), cached 5 min
         let fxRates = null;
         let fxBase = 'USD';
+        try { fxBase = localStorage.getItem('grubseal_fx_base') || 'USD'; } catch (e) {}
         const FX_ORDER = ['USD', 'EUR', 'GBP', 'JPY', 'CNY', 'KRW', 'CAD', 'SATS'];
         const FX_SYM = { USD: '$', EUR: '€', GBP: '£', JPY: '¥', CNY: '¥', KRW: '₩', CAD: '$', SATS: '⚡' };
 
@@ -3307,6 +3308,30 @@
             return v.toPrecision(4);
         }
 
+        // Owner call Dec 6: price-tier hints follow the chosen 💱 currency (sats too).
+        // Stored tier values stay USD midpoints — this is display only.
+        function tierAmt(usd) {
+            const hasSat = !!(fxRates && fxRates.r.BTC);
+            const eff = !fxRates ? 'USD' : (fxBase === 'SATS' && !hasSat ? 'USD' : fxBase);
+            if (eff === 'USD') return '$' + usd;
+            const v = fxFromUsd(usd, eff);
+            if (eff === 'SATS') return '⚡' + (Math.round(v / 1000) * 1000).toLocaleString();
+            return FX_SYM[eff] + fxFmt(v);
+        }
+
+        function priceTierLabels() {
+            const sel = document.getElementById('pricePerPerson');
+            if (!sel) return;
+            const pips = ['₿', '₿₿', '₿₿₿', '₿₿₿₿'];
+            const names = ['cheap', 'moderate', 'pricey', 'splurge'];
+            const hints = ['under ' + tierAmt(25), tierAmt(25) + '–' + tierAmt(50),
+                           tierAmt(50) + '–' + tierAmt(100), 'over ' + tierAmt(100)];
+            for (let i = 0; i < 4; i++) {
+                const opt = sel.options[i + 1];
+                if (opt) opt.text = pips[i] + ' — ' + names[i] + ' (' + hints[i] + ')';
+            }
+        }
+
         function renderFx() {
             const hasSat = !!fxRates.r.BTC;
             const chips = document.getElementById('fxChips');
@@ -3324,7 +3349,9 @@
 
         function setFxBase(c) {
             fxBase = c;
+            try { localStorage.setItem('grubseal_fx_base', c); } catch (e) {}
             renderFx();
+            priceTierLabels();
         }
 
         async function openFxModal() {
@@ -4778,6 +4805,8 @@
                 container.innerHTML = loginCtaHtml();
                 document.getElementById('submitReviewBtn').disabled = true;
             }
+            priceTierLabels();
+            if (fxBase !== 'USD' && !fxRates) fxLoad().then(priceTierLabels).catch(() => {});
         }
 
         async function submitReview() {
@@ -4801,7 +4830,7 @@
                 return;
             }
             if (!(price > 0) || !isFinite(price)) {
-                toast('Pick a ₿ price tier for this meal.', 'error');
+                toast('Pick a ₿ price tier.', 'error');
                 return;
             }
             if (!text) {
