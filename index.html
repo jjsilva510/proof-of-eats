@@ -1441,6 +1441,8 @@
         .hdot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); }
         .hdot.on { background: #fff; }
         .lightbox-cap { color: rgba(255,255,255,0.9); font-size: 13px; line-height: 1.45; padding: 6px 16px 16px; text-align: center; min-height: 20px; }
+        .lightbox-zap { position: absolute; right: 16px; bottom: 18px; z-index: 6; align-items: center; gap: 5px; border: none; border-radius: 999px; background: #ff9900; color: #111; font-weight: 700; font-size: 14px; padding: 11px 18px; cursor: pointer; box-shadow: 0 2px 12px rgba(0,0,0,0.4); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .zap-qr { width: 230px; height: 230px; max-width: 70vw; background: #fff; border-radius: 10px; padding: 6px; box-sizing: content-box; }
         .hero-carousel { position: relative; width: 100%; height: 100%; z-index: 0; }
         .hero-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         .hero-track::-webkit-scrollbar { display: none; }
@@ -1479,6 +1481,7 @@
     </style>
     <!-- Nostr Tools for fetching profile data -->
     <script src="vendor/nostr.bundle.js"></script>
+    <script src="vendor/qrcode.js"></script>
 </head>
 <body>
     <!-- Header -->
@@ -1966,10 +1969,12 @@
             </div>
             <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">sats</div>
             <div id="zapStatus" style="font-size:13px;margin:12px 0 6px;color:#a06a00;line-height:1.5;"></div>
+            <div id="zapQrBox" style="text-align:center;margin:6px 0;"></div>
             <div class="btn-row">
                 <button class="login-btn" id="sendZapBtn" onclick="sendZap()" style="flex:1;">Send zap ⚡</button>
                 <button class="btn-secondary" id="copyZapAddrBtn" onclick="copyZapAddress()" style="flex:1;text-align:center;">Copy address</button>
             </div>
+            <button class="btn-secondary" id="copyZapInvoiceBtn" onclick="copyZapInvoice()" style="display:none;width:100%;margin-top:2px;">Copy invoice</button>
         </div>
     </div>
 
@@ -1989,6 +1994,7 @@
         <button class="car-arrow next" onclick="lightboxStep(1)" aria-label="Next photo">›</button>
         <div class="lightbox-dots" id="lightboxDots"></div>
         <div class="lightbox-cap" id="lightboxCap"></div>
+        <button class="lightbox-zap" id="lightboxZap" style="display:none" onclick="zapLightboxItem()">⚡ Zap</button>
     </div>
 
     <div id="toastWrap"></div>
@@ -2873,11 +2879,13 @@
 
         // --- Lightbox: Instagram-style full-screen media flip ---
         let lightboxItems = [];
+        let lightboxIdx = 0;
+        const _lud16Cache = {}; // pubkey -> lightning address (or '') — per-photo zap lookups
         const _mediaSets = {}; // set id -> [{type,url,thumb,caption}] captured at render time
 
         function reviewThumbsHtml(rev, setId) {
             // Replaces the old window.open photo strip: thumbs open the lightbox.
-            const items = reviewMediaList(rev).map(m => ({ type: m.type, url: m.url, thumb: m.thumb, caption: (rev.user || '') + ': ' + String(rev.text || '').slice(0, 120) }));
+            const items = reviewMediaList(rev).map(m => ({ type: m.type, url: m.url, thumb: m.thumb, caption: (rev.user || '') + ': ' + String(rev.text || '').slice(0, 120), by: rev.userPubkey || '', byName: rev.user || '', lud16: rev.lud16 || '', reviewId: rev.id || '' }));
             if (!items.length) return '';
             _mediaSets[setId] = items;
             const tiles = items.slice(0, 4).map((m, i) => m.type === 'video'
@@ -2891,11 +2899,11 @@
             // Hero becomes an Instagram-style flip strip: venue video first, then
             // venue photo, then every review's media. Tap opens the lightbox.
             const items = [];
-            if (VIDEO_ENABLED && safeUrl(r.video)) items.push({ type: 'video', url: r.video, thumb: safeUrl(r.videoPoster || ''), caption: r.name });
-            if (safeUrl(r.photo)) items.push({ type: 'image', url: r.photo, thumb: '', caption: r.name });
-            for (const g of (r.photos || [])) { if (safeUrl(g) && g !== r.photo) items.push({ type: 'image', url: g, thumb: '', caption: DEMO_TEST_PHOTOS.includes(g) ? r.name + ' (demo gallery)' : r.name }); }
+            if (VIDEO_ENABLED && safeUrl(r.video)) items.push({ type: 'video', url: r.video, thumb: safeUrl(r.videoPoster || ''), caption: r.name, by: r.authorPubkey || '', byName: '', lud16: '', reviewId: '' });
+            if (safeUrl(r.photo)) items.push({ type: 'image', url: r.photo, thumb: '', caption: r.name, by: r.authorPubkey || '', byName: '', lud16: '', reviewId: '' });
+            for (const g of (r.photos || [])) { if (safeUrl(g) && g !== r.photo) items.push({ type: 'image', url: g, thumb: '', caption: DEMO_TEST_PHOTOS.includes(g) ? r.name + ' (demo gallery)' : r.name, by: r.authorPubkey || '', byName: '', lud16: '', reviewId: '' }); }
             for (const rev of (reviewsFor || [])) {
-                for (const m of reviewMediaList(rev)) items.push({ type: m.type, url: m.url, thumb: m.thumb, caption: (rev.user || '') + ': ' + String(rev.text || '').slice(0, 120) });
+                for (const m of reviewMediaList(rev)) items.push({ type: m.type, url: m.url, thumb: m.thumb, caption: (rev.user || '') + ': ' + String(rev.text || '').slice(0, 120), by: rev.userPubkey || '', byName: rev.user || '', lud16: rev.lud16 || '', reviewId: rev.id || '' });
             }
             if (!items.length) return `<img src="${escapeHtml(safeUrl(r.photo || ''))}" alt="${escapeHtml(r.name)}" onerror="this.onerror=null;this.src='${noPhoto}'">`;
             const setId = 'hero-' + r.id;
@@ -2969,11 +2977,20 @@
         }
 
         function lightboxUpdate(i) {
+            lightboxIdx = i;
             const cap = document.getElementById('lightboxCap');
             const cnt = document.getElementById('lightboxCount');
             const dots = document.getElementById('lightboxDots');
             if (cap) cap.textContent = (lightboxItems[i] && lightboxItems[i].caption) || '';
             if (cnt) cnt.textContent = (i + 1) + ' / ' + lightboxItems.length;
+            const zb = document.getElementById('lightboxZap');
+            if (zb) {
+                const m = lightboxItems[i];
+                const mine = m && m.by && m.by === nostrPublicKey;
+                const zappable = !!m && !!m.by && !mine;
+                zb.style.display = zappable ? 'inline-flex' : 'none';
+                zb.textContent = m && m.byName ? '\u26a1 Zap ' + String(m.byName).split(' ')[0] : '\u26a1 Zap';
+            }
             if (dots) dots.innerHTML = lightboxItems.map((m, k) => `<button class="hdot${k === i ? ' on' : ''}" onclick="lightboxGo(${k})" aria-label="Photo ${k + 1}"></button>`).join('');
             const pv = document.querySelector('#lightboxOverlay .car-arrow.prev'), nx = document.querySelector('#lightboxOverlay .car-arrow.next');
             if (pv) pv.toggleAttribute('disabled', i <= 0);
@@ -4922,17 +4939,46 @@
         function openZapReview(reviewId) {
             zapTargetReview = reviews.find(x => x.id === reviewId) || null;
             if (!zapTargetReview) { toast('Review not found'); return; }
-            document.getElementById('zapReviewerName').textContent = zapTargetReview.user;
-            const addr = zapTargetReview.lud16 || null;
+            showZapModal(zapTargetReview);
+        }
+
+        // Zap the owner of whatever photo is currently shown in the lightbox.
+        async function zapLightboxItem() {
+            const m = lightboxItems[lightboxIdx];
+            if (!m || !m.by) { toast('This photo has no zap-able owner'); return; }
+            if (m.by === nostrPublicKey) { toast('This is your own photo \u2014 nothing to zap 😉'); return; }
+            // Reuse the owner's lightning address from the media item when known
+            // (reviews carry lud16); for venue photos it lives only on their kind-0
+            // profile, so resolve once and cache it.
+            let lud16 = m.lud16 || '';
+            let name = m.byName || '';
+            if (!lud16) {
+                if (typeof _lud16Cache[m.by] === 'string') lud16 = _lud16Cache[m.by];
+                else {
+                    toast('Looking up their Lightning address…');
+                    const prof = await fetchProfileFromRelays(m.by);
+                    lud16 = (prof && prof.lud16) || '';
+                    _lud16Cache[m.by] = lud16;
+                    if (prof && prof.name) name = prof.name;
+                }
+            }
+            zapTargetReview = { user: name || 'the photo owner', userPubkey: m.by, lud16 };
+            showZapModal(zapTargetReview);
+        }
+
+        function showZapModal(target) {
+            document.getElementById('zapReviewerName').textContent = target.user || 'the photo owner';
+            const addr = target.lud16 || null;
             const status = document.getElementById('zapStatus');
             const sendBtn = document.getElementById('sendZapBtn');
             const copyBtn = document.getElementById('copyZapAddrBtn');
-            if (nostrPublicKey && zapTargetReview.userPubkey === nostrPublicKey) {
-                status.textContent = 'This is your own review — nothing to zap 😉';
+            clearZapInvoice();
+            if (nostrPublicKey && target.userPubkey === nostrPublicKey) {
+                status.textContent = 'This is your own post — nothing to zap 😉';
                 sendBtn.disabled = true;
                 copyBtn.disabled = true;
             } else if (!addr) {
-                status.textContent = 'This reviewer hasn\'t added a Lightning address yet, so they can\'t receive zaps. (They can add one under Me → Edit profile → Lightning address.)';
+                status.textContent = 'This person has no Lightning address yet, so zaps are off. (They can add one under Me → Edit profile → Lightning address.)';
                 sendBtn.disabled = true;
                 copyBtn.disabled = true;
             } else {
@@ -4954,7 +5000,7 @@
         }
 
         // Resolve a Lightning address (user@domain) or lnurl URL into a payable invoice
-        async function fetchZapInvoice(addr, msats) {
+        async function fetchZapInvoice(addr, msats, zapReq) {
             const url = addr.includes('@')
                 ? 'https://' + addr.split('@')[1] + '/.well-known/lnurlp/' + addr.split('@')[0]
                 : addr;
@@ -4962,29 +5008,90 @@
             if (!meta || !meta.callback) throw new Error((meta && meta.reason) || 'Not a valid Lightning address');
             const cb = new URL(meta.callback);
             cb.searchParams.set('amount', String(msats));
-            const inv = await (await fetch(cb.toString())).json();
+            if (zapReq && meta.allowsNostr) cb.searchParams.set('nostr', b64Ascii(JSON.stringify(zapReq)));
+            let inv = await (await fetch(cb.toString())).json();
+            if (!inv.pr && zapReq && meta.allowsNostr) {
+                // Some servers choke on the nostr param — retry anonymous rather than fail the zap.
+                cb.searchParams.delete('nostr');
+                inv = await (await fetch(cb.toString())).json();
+            }
             if (inv.pr) return inv.pr;
             throw new Error(inv.reason || 'Could not get an invoice');
+        }
+
+        // Signed NIP-57 zap request for the active target (best-effort: null if no
+        // signer — the zap still pays, it just is not announced on relays).
+        async function buildZapRequest(target, msats) {
+            try {
+                if (!nostrPublicKey || !target || !target.userPubkey) return null;
+                const inbox = (configuredRelays || []).slice(0, 4);
+                const tags = [['relays'].concat(inbox.length ? inbox : ['wss://relay.damus.io']),
+                              ['amount', String(msats)], ['pubkey', target.userPubkey]];
+                if (target.reviewId) tags.push(['e', target.reviewId]);
+                return await signWithActiveIdentity({ kind: 9734, created_at: Math.floor(Date.now() / 1000), tags, content: 'Zapped from GrubSeal \u26a1' }) || null;
+            } catch (e) { console.warn('zap request skipped:', e.message); return null; }
         }
 
         async function sendZap() {
             const addr = zapTargetReview && zapTargetReview.lud16;
             if (!addr) return;
             const status = document.getElementById('zapStatus');
-            if (!window.webln) {
-                status.textContent = 'No WebLN provider found. Install the Alby extension to send zaps.';
-                return;
-            }
+            const sendBtn = document.getElementById('sendZapBtn');
+            if (sendBtn) { sendBtn.disabled = true; }
             try {
                 status.textContent = 'Contacting ' + addr + '…';
-                const invoice = await fetchZapInvoice(addr, zapSats * 1000);
-                status.textContent = 'Paying invoice…';
-                await window.webln.sendPayment(invoice);
-                status.textContent = '✅ Zap of ' + zapSats.toLocaleString() + ' sats sent to ' + zapTargetReview.user + '! ⚡';
+                clearZapInvoice();
+                const zapReq = await buildZapRequest(zapTargetReview, zapSats * 1000);
+                const invoice = await fetchZapInvoice(addr, zapSats * 1000, zapReq);
+                if (window.webln) {
+                    status.textContent = 'Paying invoice…';
+                    await window.webln.sendPayment(invoice);
+                    status.textContent = '✅ Zap of ' + zapSats.toLocaleString() + ' sats sent to ' + (zapTargetReview.user || 'them') + '! ⚡';
+                } else {
+                    renderZapInvoice(invoice);
+                }
             } catch (e) {
                 console.warn('Zap failed:', e);
                 status.textContent = 'Zap failed: ' + (e.message || e) + ' — the address may be unreachable or the provider rejected it.';
+            } finally {
+                if (sendBtn) { sendBtn.disabled = false; }
             }
+        }
+
+        function clearZapInvoice() {
+            const box = document.getElementById('zapQrBox');
+            const copyInv = document.getElementById('copyZapInvoiceBtn');
+            if (box) box.innerHTML = '';
+            if (copyInv) { copyInv.style.display = 'none'; copyInv.removeAttribute('data-inv'); }
+        }
+
+        function renderZapInvoice(invoice) {
+            // No WebLN provider (typical on phones): surface the bolt11 as a QR plus
+            // copy so ANY lightning wallet on the device completes the zap.
+            // qrcode() comes from vendored vendor/qrcode.js (MIT).
+            const box = document.getElementById('zapQrBox');
+            const copyInv = document.getElementById('copyZapInvoiceBtn');
+            const status = document.getElementById('zapStatus');
+            if (!box || !invoice) return;
+            try {
+                const qr = qrcode(0, 'M');
+                qr.addData(invoice);
+                qr.make();
+                box.innerHTML = '<img class="zap-qr" alt="Lightning invoice QR" src="' + qr.createDataURL(4, 8) + '">';
+                if (copyInv) { copyInv.style.display = 'block'; copyInv.setAttribute('data-inv', invoice); }
+                status.textContent = 'Scan with any Lightning wallet, or copy the invoice. Zap of ' + zapSats.toLocaleString() + ' sats goes straight to their wallet.';
+            } catch (e) {
+                if (copyInv) { copyInv.style.display = 'block'; copyInv.setAttribute('data-inv', invoice); }
+                status.textContent = 'QR render failed — copy the invoice into your wallet instead.';
+            }
+        }
+
+        function copyZapInvoice() {
+            const copyInv = document.getElementById('copyZapInvoiceBtn');
+            const inv = copyInv && copyInv.getAttribute('data-inv');
+            if (!inv) { toast('No invoice yet — tap Send zap first'); return; }
+            copyText(inv);
+            toast('Invoice copied — paste it into your Lightning wallet');
         }
 
         function copyZapAddress() {
