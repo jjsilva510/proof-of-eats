@@ -2933,6 +2933,7 @@
         // --- Lightbox: Instagram-style full-screen media flip ---
         let lightboxItems = [];
         let lightboxIdx = 0;
+        let lightboxSourceSet = null; // setId the lightbox was opened from (hero-… enables close-sync)
         const _lud16Cache = {}; // pubkey -> lightning address (or '') — per-photo zap lookups
         const _mediaSets = {}; // set id -> [{type,url,thumb,caption}] captured at render time
 
@@ -2987,10 +2988,11 @@
 
         function openLightboxSet(setId, index) {
             const items = _mediaSets[setId];
-            if (items && items.length) openLightbox(items, index || 0);
+            if (items && items.length) openLightbox(items, index || 0, setId);
         }
 
-        function openLightbox(items, index) {
+        function openLightbox(items, index, sourceSetId) {
+            lightboxSourceSet = sourceSetId || null;
             lightboxItems = (items || []).filter(m => m && safeUrl(m.url));
             if (!lightboxItems.length) return;
             const track = document.getElementById('lightboxTrack');
@@ -3075,6 +3077,21 @@
         }
 
         function closeLightbox() {
+            // Owner QA Dec 7: if you flipped to another photo inside the lightbox,
+            // the page's hero carousel lands on that same photo when it closes —
+            // the website "knows" you switched pictures. Programmatic scrollLeft
+            // can skip the scroll event, so sync dots/arrows by calling it directly.
+            if (lightboxSourceSet && String(lightboxSourceSet).indexOf('hero-') === 0) {
+                const car = document.querySelector('#restaurantDetail .hero-carousel');
+                const track = car && car.querySelector('.hero-track');
+                if (track) {
+                    const n = track.querySelectorAll('.hero-slide').length;
+                    const i = Math.max(0, Math.min(n - 1, lightboxIdx));
+                    track.scrollLeft = i * track.clientWidth;
+                    heroTrackScroll(track);
+                }
+            }
+            lightboxSourceSet = null;
             document.getElementById('lightboxOverlay').classList.remove('active');
             document.querySelectorAll('#lightboxTrack video').forEach(v => { try { v.pause(); } catch (e) { } });
             if (!document.getElementById('reelsOverlay').classList.contains('active')) document.body.style.overflow = '';
