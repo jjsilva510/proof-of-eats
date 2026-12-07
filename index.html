@@ -363,6 +363,7 @@
             font-size: 13px;
         }
 
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
         .rating-stars {
             color: var(--accent-orange);
             font-size: 14px;
@@ -1565,9 +1566,9 @@
             <div id="reviewLoginStatus"></div>
             
             <div class="form-group" id="reviewVenueGroup">
-                <label class="form-label">Restaurant</label>
+                <label class="form-label">Listing</label>
                 <select class="form-select" id="reviewRestaurant">
-                    <option value="">Select a restaurant...</option>
+                    <option value="">Select a listing...</option>
                 </select>
             </div>
             <div class="form-group" id="reviewVenueChip" style="display:none;">
@@ -1692,13 +1693,13 @@
             </div>
         </div>
         
-        <!-- My Restaurants -->
+        <!-- Add Listing -->
         <div class="form-container">
-            <button class="add-restaurant-toggle" id="myRestaurantsToggle" onclick="toggleMyRestaurants()">＋ My Restaurants</button>
+            <button class="add-restaurant-toggle" id="myRestaurantsToggle" onclick="toggleMyRestaurants()">＋ Add Listing</button>
             <div id="myRestaurantsWrap" style="display:none; margin-top:12px;">
                 <div id="addRestaurantLoginStatus"></div>
                 <div id="addRestaurantFields" style="display:none;">
-                    <div style="font-size:15px;font-weight:600;margin:14px 0 12px;">Add a Restaurant</div>
+                    <div style="font-size:15px;font-weight:600;margin:14px 0 12px;">Add a Listing</div>
             
             <div class="form-group">
                 <label class="form-label">Photo</label>
@@ -1708,7 +1709,7 @@
             </div>
             
             <div class="form-group">
-                <label class="form-label">Restaurant Name *</label>
+                <label class="form-label">Name *</label>
                 <input type="text" class="form-input" id="addRestaurantName" placeholder="e.g., Joe's Pizza">
             </div>
             
@@ -1721,13 +1722,14 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Category *</label>
+                <label class="form-label">Listing type *</label>
                 <select class="form-select" id="addRestaurantCategory">
-                    <option value="food" selected>🍜 Food</option>
-                    <option value="bars">🍺 Bars</option>
+                    <option value="" selected disabled hidden>Choose listing type…</option>
+                    <option value="food">🍜 Restaurant</option>
+                    <option value="bars">🍺 Bar</option>
                     <option value="luxury">💎 Luxury</option>
-                    <option value="sightseeing">🗽 Sightseeing</option>
-                    <option value="localfun">🎡 Local Fun</option>
+                    <option value="sightseeing">🗽 Sightseeing experience</option>
+                    <option value="localfun">🎡 Local fun experience</option>
                 </select>
             </div>
             
@@ -1767,11 +1769,11 @@
                 </label>
             </div>
             
-                <button class="submit-btn" id="addRestaurantBtn" onclick="addRestaurant()">Add Restaurant</button>
+                <button class="submit-btn" id="addRestaurantBtn" onclick="addRestaurant()">Add Listing</button>
                 </div>
-                <div style="border-top:1px solid var(--border);margin:16px 0 6px;padding-top:12px;font-size:13px;color:var(--text-muted);">Restaurants you've added</div>
+                <div style="border-top:1px solid var(--border);margin:16px 0 6px;padding-top:12px;font-size:13px;color:var(--text-muted);">Listings you've added</div>
                 <div id="userAddedRestaurants">
-                    <div class="empty-state">Sign in to see restaurants you add</div>
+                    <div class="empty-state">Sign in to see listings you add</div>
                 </div>
             </div>
         </div>
@@ -2504,7 +2506,7 @@
 
         function openRestaurant(restaurantId) {
             const r = restaurants.find(x => x.id === restaurantId);
-            if (!r) { toast('Restaurant not found'); return; }
+            if (!r) { toast('Spot not found'); return; }
             try { sessionStorage.setItem('gs_last_restaurant', restaurantId); } catch (e) { }
             document.querySelectorAll('.page').forEach(p => { if (p.classList.contains('active')) restaurantSourcePage = p.id.replace('Page', ''); });
             if (restaurantSourcePage === 'restaurant') restaurantSourcePage = 'discover';
@@ -2578,9 +2580,18 @@
             const checkins = n || r.checkins || 0;
             const noPhoto = "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 300%22><rect fill=%22%23e8e8e8%22 width=%22800%22 height=%22300%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2230%22>No Photo</text></svg>";
             const hasScores = r.avgTaste || r.avgEnviron || r.avgService;
-            const ratingLine = hasScores
-                ? `${'★'.repeat(Math.min(5, Math.max(0, Math.round(r.totalRating || (r.avgTaste + r.avgEnviron + r.avgService) / 3 / 2))))} ${(r.totalRating || ((r.avgTaste + r.avgEnviron + r.avgService) / 3 / 2)).toFixed(1)}/5`
-                : 'New spot — no ratings yet';
+            let ratingLine = 'New spot — no ratings yet';
+            if (hasScores) {
+                // Owner QA Dec 7: stars + score + review count in parentheses,
+                // e.g. ★★★★☆ 4.3 (128 reviews). Stars/count are aria-hidden;
+                // the sr-only span states the whole sentence for screen readers.
+                const score = (r.totalRating || ((r.avgTaste + r.avgEnviron + r.avgService) / 3 / 2)).toFixed(1);
+                const starsFull = Math.min(5, Math.max(0, Math.round(Number(score))));
+                const stars = '★'.repeat(starsFull) + '☆'.repeat(5 - starsFull);
+                const cntVisual = n === 1 ? '(1 review)' : n > 1 ? `(${n.toLocaleString()} reviews)` : '(no reviews yet)';
+                const cntSr = n === 1 ? '1 review' : n > 1 ? n.toLocaleString() + ' reviews' : 'no reviews yet';
+                ratingLine = `<span aria-hidden="true">${stars}</span> ${score} <span aria-hidden="true">${cntVisual}</span><span class="sr-only">Rated ${score} out of 5 from ${cntSr}</span>`;
+            }
             const reviewsHtml = n === 0
                 ? `<div class="empty-state"><div class="empty-state-icon">📝</div><div>No reviews yet — be the first to review this spot</div></div>`
                 : reviewsFor.map(rev => {
@@ -2998,6 +3009,30 @@
                     lightboxSync(i);
                 }, 120);
             };
+            // Owner QA Dec 7: a clean tap on the photo exits (X still works too).
+            // Swipe/drag must NOT exit: require small movement, short duration, and
+            // no track scroll between press and release. Buttons/videos keep their
+            // own gestures (zap pill, arrows, dots, video controls live outside the
+            // track or are excluded here).
+            if (!track._tapCloseWired) {
+                track._tapCloseWired = true;
+                let lbTap = null;
+                track.addEventListener('pointerdown', (e) => {
+                    lbTap = { x: e.clientX, y: e.clientY, t: Date.now(), left: track.scrollLeft };
+                });
+                track.addEventListener('pointerup', (e) => {
+                    if (!lbTap) return;
+                    const dx = Math.abs(e.clientX - lbTap.x), dy = Math.abs(e.clientY - lbTap.y);
+                    const quick = Date.now() - lbTap.t < 350;
+                    const scrolled = Math.abs(track.scrollLeft - lbTap.left) > 4;
+                    lbTap = null;
+                    if (quick && dx < 10 && dy < 10 && !scrolled
+                        && !(e.target.closest && e.target.closest('video,button'))) {
+                        closeLightbox();
+                    }
+                });
+                track.addEventListener('pointercancel', () => { lbTap = null; });
+            }
             requestAnimationFrame(() => {
                 const slide = track.children[idx];
                 const v = slide && slide.querySelector('video');
@@ -3204,7 +3239,7 @@
             renderExperienceSection(showSplit ? sorted.filter(isExperienceVenue) : []);
 
             if (main.length === 0) {
-                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🍽️</div><div>No restaurants match your filters</div></div>';
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🍽️</div><div>No spots match your filters</div></div>';
                 return;
             }
 
@@ -3525,7 +3560,7 @@
 
             const container = document.getElementById('searchResults');
             if (results.length === 0) {
-                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><div>No restaurants found</div></div>';
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><div>No spots found</div></div>';
             } else {
                 container.innerHTML = results.map(r => `
                     <div class="restaurant-card" onclick="openVenueSmart(${escAttrJs(r.id)})">
@@ -3701,7 +3736,7 @@
                 const userRestaurants = restaurants.filter(r => userAddedRestaurantIds.includes(r.id));
                 
                 if (userRestaurants.length === 0) {
-                    userAddedContainer.innerHTML = '<div class="empty-state"><div>No restaurants added yet</div></div>';
+                    userAddedContainer.innerHTML = '<div class="empty-state"><div>No listings added yet</div></div>';
                 } else {
                     userAddedContainer.innerHTML = userRestaurants.map(r => `
                         <div class="restaurant-card" onclick="openVenueSmart(${escAttrJs(r.id)})">
@@ -3722,7 +3757,7 @@
                 document.getElementById('profileReviews').textContent = '0';
                 document.getElementById('profileCheckins').textContent = '0';
                 document.getElementById('profileZaps').textContent = '0';
-                document.getElementById('userAddedRestaurants').innerHTML = '<div class="empty-state"><div>Sign in to see restaurants you add</div></div>';
+                document.getElementById('userAddedRestaurants').innerHTML = '<div class="empty-state"><div>Sign in to see listings you add</div></div>';
             }
         }
 
@@ -3805,7 +3840,7 @@
             }, { timeout: 12000, maximumAge: 300000 });
         }
 
-        // Add Restaurant
+        // Add Listing
         async function addRestaurant() {
             if (!nostrPublicKey) {
                 toast('Please connect your Nostr wallet first');
@@ -3822,8 +3857,8 @@
             const website = document.getElementById('addRestaurantWebsite').value.trim();
             const acceptsBtc = document.getElementById('addRestaurantAcceptsBtc').checked;
 
-            if (!name || !city) {
-                toast('Just Name and City — tap 📍 to fill City');
+            if (!name || !city || !category) {
+                toast('Just Name, City and listing type — tap 📍 to fill City');
                 return;
             }
 
@@ -3839,12 +3874,12 @@
                         const up = await nip96Upload(blob, 'photo.jpg', 'image/jpeg');
                         if (up.url) venuePhotoUrls.push(up.url);
                     } catch (e) {
-                        if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Restaurant'; }
-                        toast('Photo upload failed: ' + e.message + ' \u2014 restaurant NOT added, your form is kept.', 'error');
+                        if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Listing'; }
+                        toast('Photo upload failed: ' + e.message + ' \u2014 listing NOT added, your form is kept.', 'error');
                         return;
                     }
                 }
-                if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Restaurant'; }
+                if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Listing'; }
             }
 
             const cuisine = cuisineInput.split(',').map(c => c.trim()).filter(c => c);
@@ -3889,7 +3924,7 @@
             document.getElementById('addRestaurantNeighborhood').value = '';
             document.getElementById('addRestaurantCity').value = '';
             document.getElementById('addRestaurantCuisine').value = '';
-            document.getElementById('addRestaurantCategory').value = 'food';
+            document.getElementById('addRestaurantCategory').value = '';
             document.getElementById('addRestaurantPrice').value = '$$';
             clearRestaurantPhoto();
             document.getElementById('addRestaurantDescription').value = '';
@@ -3902,10 +3937,10 @@
             try {
                 const okCount = await publishVenueRegistry(newRestaurant);
                 pubMsg = okCount > 0
-                    ? `Restaurant added — registry published to ${okCount} relay${okCount === 1 ? '' : 's'} ✓`
-                    : 'Restaurant added locally — relays unreachable (check Settings → Relays).';
+                    ? `Listing added — registry published to ${okCount} relay${okCount === 1 ? '' : 's'} ✓`
+                    : 'Listing added locally — relays unreachable (check Settings → Relays).';
             } catch (e) {
-                pubMsg = 'Restaurant added locally — could not publish: ' + e.message;
+                pubMsg = 'Listing added locally — could not publish: ' + e.message;
             }
             toast(pubMsg);
         }
@@ -4789,7 +4824,7 @@
             const btn = document.getElementById('addRestaurantBtn');
             const status = document.getElementById('addRestaurantLoginStatus');
             if (nostrPublicKey) {
-                status.innerHTML = '<div class="connected-badge">✓ Connected - You can add restaurants</div>';
+                status.innerHTML = '<div class="connected-badge">✓ Connected - You can add listings</div>';
                 fields.style.display = 'block';
                 btn.disabled = false;
             } else {
