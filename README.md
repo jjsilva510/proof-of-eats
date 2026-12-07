@@ -74,8 +74,8 @@ while spec-shaped servers answer with `file.url` — the client parses both.
 UI: venue cards that have video open a **TikTok-style vertical reels feed** (venue info at
 the bottom, swipe ⇅ between venues, sound/venue-page/review rail); venue detail pages get
 an **Instagram-style horizontal media carousel** plus a full-screen lightbox (swipe ⇄
-between every photo and video). `app/demo-media/` holds small generated demo clips with
-DEMO burned into the frame so the experience is explorable before real uploads exist.
+between every photo and video). (2026-12-07: all hardcoded demo venues/reviews and the
+`demo-media/` clips were removed — the feed is purely relay data.)
 
 ### Venue import — kind `30402` (READ-ONLY interop, nothing stored by us)
 

@@ -1259,18 +1259,6 @@
             font-weight: 800;
             color: var(--text-dark);
         }
-        .demo-chip {
-            display: inline-block;
-            background: #eceff1;
-            color: #78909c;
-            font-weight: 700;
-            border-radius: 999px;
-            padding: 1px 7px;
-            font-size: 10px;
-            letter-spacing: 0.5px;
-            vertical-align: middle;
-            margin-left: 4px;
-        }
         .source-chip {
             display: inline-block;
             background: #e8f5e9;
@@ -1378,7 +1366,6 @@
         .sync-btn.sync-ok { background: #1f8a4c; border-color: #1f8a4c; color: #fff; }
         .sync-btn.sync-fail { background: var(--primary-red); border-color: var(--primary-red); color: #fff; }
         [data-theme="dark"] .sync-btn.sync-ok { background: #2e7d32; border-color: #2e7d32; }
-        [data-theme="dark"] .demo-chip { background: #2c3136; color: #90a4ae; }
         [data-theme="dark"] .source-chip { background: #1b3a21; color: #66bb6a; }
         [data-theme="dark"] .cta-banner { background: #3a2f1a; border-color: #6b5426; color: #e0c080; }
 
@@ -2162,242 +2149,6 @@
             renderRestaurants();
         }
 
-        // Demo Data
-        // Demo clips: small labeled vertical videos generated for the reels/gallery demo.
-        const DEMO_MEDIA = (typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && location.origin && location.origin !== 'null' ? location.origin : '') + '/demo-media/';
-        // DEMO test gallery: extra slides so the hero carousel / lightbox have photos to scroll.
-        const DEMO_TEST_PHOTOS = [
-            'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800',
-            'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800',
-            'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800',
-            'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800'
-        ];
-        const demoRestaurants = [
-            {
-                id: 'old-beijing-noodles',
-                name: 'Old Beijing Noodles',
-                photo: 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=400',
-                photos: DEMO_TEST_PHOTOS,
-                video: DEMO_MEDIA + 'old-beijing-noodles.mp4',
-                videoPoster: DEMO_MEDIA + 'old-beijing-noodles.jpg',
-                cuisine: ['Chinese', 'Noodles'],
-                category: 'food',
-                priceRange: '$$',
-                location: 'New York, NY',
-                address: '123 Mott Street',
-                neighborhood: 'Chinatown',
-                city: 'New York',
-                website: 'https://example.com',
-                description: 'Authentic hand-pulled noodles in traditional Beijing style.',
-                avgTaste: 8.5,
-                avgEnviron: 7.0,
-                avgService: 8.0,
-                avgPrice: 32,
-                checkins: 1243,
-                totalRating: 4.2,
-                acceptsBtc: true
-            },
-            {
-                id: 'shu-hotpot',
-                name: 'Shu Hotpot',
-                photo: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=400',
-                photos: DEMO_TEST_PHOTOS,
-                video: DEMO_MEDIA + 'shu-hotpot.mp4',
-                videoPoster: DEMO_MEDIA + 'shu-hotpot.jpg',
-                cuisine: ['Sichuan', 'Hotpot'],
-                category: 'food',
-                priceRange: '$$$',
-                location: 'Flushing, NY',
-                address: '136-20 Roosevelt Ave',
-                neighborhood: 'Flushing',
-                city: 'Queens',
-                website: 'https://example.com',
-                description: 'Spicy Sichuan hotpot with premium ingredients.',
-                avgTaste: 9.2,
-                avgEnviron: 8.5,
-                avgService: 8.8,
-                avgPrice: 85,
-                checkins: 892,
-                totalRating: 4.7,
-                acceptsBtc: true
-            },
-            {
-                id: 'green-veg',
-                name: 'Green Veg',
-                photo: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400',
-                photos: DEMO_TEST_PHOTOS,
-                video: DEMO_MEDIA + 'green-veg.mp4',
-                videoPoster: DEMO_MEDIA + 'green-veg.jpg',
-                cuisine: ['Vegetarian', 'Fusion'],
-                priceRange: '$$',
-                location: 'Brooklyn, NY',
-                address: '456 Bedford Ave',
-                neighborhood: 'Williamsburg',
-                city: 'Brooklyn',
-                website: 'https://example.com',
-                description: 'Creative vegetarian dishes with global influences.',
-                avgTaste: 8.0,
-                avgEnviron: 9.0,
-                avgService: 8.5,
-                avgPrice: 45,
-                checkins: 567,
-                totalRating: 4.5,
-                category: 'food'
-            },
-            {
-                id: 'hidden-barrel',
-                name: 'The Hidden Barrel',
-                photo: 'https://images.unsplash.com/photo-1514933808959-dc5037f0f984?w=400',
-                photos: DEMO_TEST_PHOTOS,
-                video: DEMO_MEDIA + 'hidden-barrel.mp4',
-                videoPoster: DEMO_MEDIA + 'hidden-barrel.jpg',
-                cuisine: ['Cocktails', 'Whiskey', 'Live Jazz'],
-                category: 'bars',
-                priceRange: '$$',
-                location: 'Brooklyn, NY',
-                address: '78 Franklin St',
-                neighborhood: 'Greenpoint',
-                city: 'Brooklyn',
-                website: 'https://example.com',
-                description: 'Speakeasy-style cocktail bar with rotating rare pours and late-night jazz sets.',
-                avgTaste: 8.7,
-                avgEnviron: 9.1,
-                avgService: 8.4,
-                avgPrice: 28,
-                checkins: 731,
-                totalRating: 4.4,
-                acceptsBtc: true
-            },
-            {
-                id: 'gilded-room',
-                name: 'The Gilded Room',
-                photo: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400',
-                photos: DEMO_TEST_PHOTOS,
-                video: DEMO_MEDIA + 'gilded-room.mp4',
-                videoPoster: DEMO_MEDIA + 'gilded-room.jpg',
-                cuisine: ['Tasting Menu', 'Fine Dining'],
-                category: 'luxury',
-                priceRange: '$$$$',
-                location: 'Manhattan, NY',
-                address: '1 Fifth Ave',
-                neighborhood: 'Midtown',
-                city: 'New York',
-                website: 'https://example.com',
-                description: '12-course omakase-style tasting menu, sommelier pairings, white-glove service.',
-                avgTaste: 9.6,
-                avgEnviron: 9.8,
-                avgService: 9.7,
-                avgPrice: 320,
-                checkins: 214,
-                totalRating: 4.9,
-                acceptsBtc: true
-            },
-            {
-                id: 'harborview-walk',
-                name: 'Harborview Promenade',
-                photo: 'https://images.unsplash.com/photo-1501594907352-04cda38b9dd9?w=400',
-                photos: DEMO_TEST_PHOTOS,
-                cuisine: ['Views', 'Sunset Spot'],
-                category: 'sightseeing',
-                priceRange: '$',
-                location: 'Staten Island, NY',
-                address: 'Bay St & West St',
-                neighborhood: 'Saint George',
-                city: 'Staten Island',
-                website: 'https://example.com',
-                description: 'Waterfront walk with the best skyline shot in the boroughs — free and golden at dusk.',
-                avgTaste: 7.5,
-                avgEnviron: 9.4,
-                avgService: 6.0,
-                avgPrice: 5,
-                checkins: 1892,
-                totalRating: 4.6
-            },
-            {
-                id: 'arcade-club',
-                name: 'Arcade Club BK',
-                photo: 'https://images.unsplash.com/photo-1511882150382-8bb7763b30a3?w=400',
-                photos: DEMO_TEST_PHOTOS,
-                cuisine: ['Arcade', 'Karaoke', 'Darts'],
-                category: 'localfun',
-                priceRange: '$$',
-                location: 'Brooklyn, NY',
-                address: '221 Troutman St',
-                neighborhood: 'Bushwick',
-                city: 'Brooklyn',
-                website: 'https://example.com',
-                description: 'Retro cabinets, karaoke rooms, and pinball leagues. Nightly events, weekly tournaments.',
-                avgTaste: 8.2,
-                avgEnviron: 8.8,
-                avgService: 7.9,
-                avgPrice: 24,
-                checkins: 645,
-                totalRating: 4.3,
-                acceptsBtc: true
-            }
-        ];
-
-        const demoReviews = [
-            {
-                id: 'review-1',
-                restaurantId: 'old-beijing-noodles',
-                user: 'FoodLover23',
-                userPubkey: 'abc123',
-                taste: 8.5,
-                environ: 7.0,
-                service: 8.0,
-                price: 32,
-                rating: 4,
-                text: 'The hand-pulled noodles are incredible! Perfect chewiness and the broth is rich and flavorful. Service was quick and friendly. Only downside is the space is a bit cramped during lunch rush.',
-                photos: ['https://images.unsplash.com/photo-1552611052-33e04de081de?w=200'],
-                videos: [{ url: DEMO_MEDIA + 'old-beijing-noodles.mp4', thumb: DEMO_MEDIA + 'old-beijing-noodles.jpg' }],
-                timestamp: Date.now() - 3 * 3600 * 1000,
-                likes: 42,
-                comments: 8,
-                zaps: 1200
-            },
-            {
-                id: 'review-2',
-                restaurantId: 'shu-hotpot',
-                user: 'SpicyKing',
-                userPubkey: 'def456',
-                taste: 9.5,
-                environ: 8.5,
-                service: 9.0,
-                price: 90,
-                rating: 5,
-                text: 'Best hotpot in the city! The numbing spice level is perfect and the wagyu beef melts in your mouth. Definitely worth the price for special occasions.',
-                photos: [
-                    'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=200',
-                    'https://images.unsplash.com/photo-1541696490-8744a5dc022a?w=200',
-                    'https://images.unsplash.com/photo-1511910896891-19302f67462e?w=200'
-                ],
-                videos: [{ url: DEMO_MEDIA + 'shu-hotpot.mp4', thumb: DEMO_MEDIA + 'shu-hotpot.jpg' }],
-                timestamp: Date.now() - 24 * 3600 * 1000,
-                likes: 128,
-                comments: 23,
-                zaps: 5400
-            },
-            {
-                id: 'review-3',
-                restaurantId: 'green-veg',
-                user: 'PlantBased',
-                userPubkey: 'ghi789',
-                taste: 8.0,
-                environ: 9.0,
-                service: 8.5,
-                price: 45,
-                rating: 4,
-                text: 'Beautiful presentation and creative flavor combinations. The mushroom Wellington is a must-try. Atmosphere is perfect for date night.',
-                photos: ['https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200'],
-                videos: [{ url: DEMO_MEDIA + 'green-veg.mp4', thumb: DEMO_MEDIA + 'green-veg.jpg' }],
-                timestamp: Date.now() - 48 * 3600 * 1000,
-                likes: 67,
-                comments: 12,
-                zaps: 2800
-            }
-        ];
-
         function syncStickySearch() {
             const header = document.querySelector('.header');
             const search = document.getElementById('searchContainer');
@@ -2419,15 +2170,13 @@
                 const hint = document.getElementById('mediaHint');
                 if (hint) hint.textContent = 'Photos auto-shrink before upload and open in a full-screen Instagram-style flip-through. Stored via NIP-96 (Settings \u2192 Media uploads).';
             }
-            restaurants = demoRestaurants.map(r => ({ ...r, demo: true }));
-            reviews = demoReviews.map(r => ({ ...r, demo: true }));
             renderRestaurants();
             renderReviews();
             populateRestaurantSelect();
             initAuth();
             restoreLastPage();
-            // Fold in real data from relays (non-blocking; demo data stays until
-            // events arrive). Venues first so live reviews can attach to registry spots.
+            // Fold in real data from relays (non-blocking). Venues first so
+            // live reviews can attach to registry spots.
             (async () => {
                 await refreshLiveVenues();
                 await restorePendingVenue('registry');
@@ -2620,7 +2369,7 @@
                     <button class="detail-hero-back" onclick="goBackFromRestaurant()">← Back</button>
                     ${detailHeroMediaHtml(r, reviewsFor, noPhoto)}
                     <div class="detail-hero-info">
-                        <div class="detail-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                        <div class="detail-name">${escapeHtml(r.name)}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="detail-loc">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
                     </div>
                 </div>
@@ -2848,7 +2597,7 @@
                     <button class="reel-btn" onclick="reelReview(${i})" title="Review this spot">\u270f\ufe0f</button>
                 </div>
                 <div class="reel-info" onclick="reelOpenVenue(${i})">
-                    <div class="reel-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">\u20bf</span>' : ''}</div>
+                    <div class="reel-name">${escapeHtml(r.name)}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">\u20bf</span>' : ''}</div>
                     <div class="reel-meta">${'\u2605'.repeat(starCount(r.totalRating))} ${(r.totalRating || 0).toFixed(1)}/5 \u00b7 \ud83d\udccd ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))} \u00b7 ${pipsToBtc(r.priceRange)}</div>
                     ${quote}
                     <div class="reel-hint">Tap for full page \u00b7 swipe up for the next spot</div>
@@ -2955,7 +2704,7 @@
             const items = [];
             if (VIDEO_ENABLED && safeUrl(r.video)) items.push({ type: 'video', url: r.video, thumb: safeUrl(r.videoPoster || ''), caption: r.name, by: r.authorPubkey || '', byName: '', lud16: '', reviewId: '' });
             if (safeUrl(r.photo)) items.push({ type: 'image', url: r.photo, thumb: '', caption: r.name, by: r.authorPubkey || '', byName: '', lud16: '', reviewId: '' });
-            for (const g of (r.photos || [])) { if (safeUrl(g) && g !== r.photo) items.push({ type: 'image', url: g, thumb: '', caption: DEMO_TEST_PHOTOS.includes(g) ? r.name + ' (demo gallery)' : r.name, by: r.authorPubkey || '', byName: '', lud16: '', reviewId: '' }); }
+            for (const g of (r.photos || [])) { if (safeUrl(g) && g !== r.photo) items.push({ type: 'image', url: g, thumb: '', caption: r.name, by: r.authorPubkey || '', byName: '', lud16: '', reviewId: '' }); }
             for (const rev of (reviewsFor || [])) {
                 for (const m of reviewMediaList(rev)) items.push({ type: m.type, url: m.url, thumb: m.thumb, caption: (rev.user || '') + ': ' + String(rev.text || '').slice(0, 120), by: rev.userPubkey || '', byName: rev.user || '', lud16: rev.lud16 || '', reviewId: rev.id || '' });
             }
@@ -3231,7 +2980,7 @@
                 <div class="restaurant-card venue-card" onclick="openVenueSmart(${escAttrJs(r.id)})">
                     ${cardThumbHtml(r, venueVideoOf(r))}
                     <div class="restaurant-info">
-                        <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                        <div class="restaurant-name">${escapeHtml(r.name)}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
                         <div class="rating-stars">${'★'.repeat(starCount(r.totalRating))}${'☆'.repeat(5 - starCount(r.totalRating))} ${(r.totalRating || 0).toFixed(1)}/5</div>
                         <div class="price-row">${pipsToBtc(r.priceRange)} · ${btcPips(r.avgPrice)} per person</div>
@@ -3284,7 +3033,7 @@
                         <div class="review-header">
                             <div class="reviewer-info">
                                 <div class="reviewer-avatar">${escapeHtml(initials)}</div>
-                                <div class="reviewer-name">${escapeHtml(r.user)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}</div>
+                                <div class="reviewer-name">${escapeHtml(r.user)}</div>
                             </div>
                             <div class="review-scores">
                                 <span>TASTE ${r.taste.toFixed(1)}</span>
@@ -3582,7 +3331,7 @@
                 container.innerHTML = results.map(r => `
                     <div class="restaurant-card" onclick="openVenueSmart(${escAttrJs(r.id)})">
                         <div class="restaurant-info">
-                            <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                            <div class="restaurant-name">${escapeHtml(r.name)}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                             <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
                             <div class="price-row">${pipsToBtc(r.priceRange)} | ${escapeHtml(r.cuisine.join(', '))}</div>
                             <div class="scores-row">
@@ -3759,7 +3508,7 @@
                         <div class="restaurant-card" onclick="openVenueSmart(${escAttrJs(r.id)})">
                             <img class="restaurant-photo" src="${escapeHtml(safeUrl(r.photo))}" alt="${escapeHtml(r.name)}" style="height: 120px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 120%22><rect fill=%22%23eee%22 width=%22400%22 height=%22120%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2218%22>No Photo</text></svg>'">
                             <div class="restaurant-info">
-                                <div class="restaurant-name">${escapeHtml(r.name)}${r.demo ? ' <span class="demo-chip">DEMO</span>' : ''}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
+                                <div class="restaurant-name">${escapeHtml(r.name)}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                                 <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
                                 <div class="price-row">${pipsToBtc(r.priceRange)} | ${escapeHtml(r.cuisine.join(', '))}</div>
                             </div>
@@ -4300,6 +4049,14 @@
         const REVIEW_KIND = 1985;
         const _seenEventIds = new Set();
 
+        // Owner call Dec 7: throwaway QA keys from early relay roundtrip tests. Their
+        // append-only test events (Testing Tempura / TEST QA Roundtrip) live on relays
+        // forever — never render events from these pubkeys (registry, reviews, imports).
+        const GS_BLOCKED_AUTHORS = new Set([
+            '11f1f7b6141e17a1ced32c5ae4fcd7aa87b0e4cf7c880ec6c37467bdf0a2e7a0',
+            '4da56a936710512ec4f9c2189a9a7e13efee75303002c134c7f323f73ef4428a'
+        ]);
+
         function decodeReviewEvent(ev) {
             // Map a stored kind-1985 event back onto the app's review shape.
             try {
@@ -4368,7 +4125,7 @@
             if (opts.since) filters.since = opts.since;
             const results = await queryRelays(configuredRelays, filters);
             const flat = results.flat();
-            let mapped = flat.map(decodeReviewEvent).filter(Boolean);
+            let mapped = flat.map(decodeReviewEvent).filter(Boolean).filter(r => !GS_BLOCKED_AUTHORS.has(r.userPubkey));
             if (opts.restaurantId) mapped = mapped.filter(r => r.restaurantId === opts.restaurantId);
             const fresh = [];
             for (const rev of mapped) {
@@ -4518,6 +4275,7 @@
             // NIP-33 replaceable semantics: newest event wins per author + d-tag.
             const latest = new Map();
             for (const ev of results.flat()) {
+                if (GS_BLOCKED_AUTHORS.has(ev.pubkey)) continue;
                 const v = decodeVenueEvent(ev);
                 if (!v) continue;
                 const key = ev.pubkey + '|' + v.id;
@@ -4630,6 +4388,7 @@
                     const results = await queryRelays(configuredRelays, { kinds: [IMPORTED_VENUE_KIND], '#t': [source.tag], limit: 200 });
                     const latest = new Map(); // "pubkey|d" -> event (newest wins, NIP-33 semantics)
                     for (const ev of results.flat()) {
+                        if (GS_BLOCKED_AUTHORS.has(ev.pubkey)) continue;
                         const d = (ev.tags || []).find(t => t[0] === 'd');
                         if (!d || !d[1]) continue;
                         const key = ev.pubkey + '|' + d[1];
