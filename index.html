@@ -2976,13 +2976,19 @@
         }
 
         function venueCardHtml(r) {
+            // Owner QA Dec 7: review count next to the stars on Discover/search/experience
+            // cards too (mirrors the venue page). Count is aria-hidden and an sr-only
+            // sentence carries it for screen readers, matching renderRestaurantDetail.
+            const cardCnt = reviews.filter(rev => rev.restaurantId === r.id).length;
+            const cardStars = '★'.repeat(starCount(r.totalRating)) + '☆'.repeat(5 - starCount(r.totalRating));
+            const cardCountTxt = cardCnt === 0 ? '(no reviews yet)' : (cardCnt === 1 ? '(1 review)' : '(' + cardCnt + ' reviews)');
             return `
                 <div class="restaurant-card venue-card" onclick="openVenueSmart(${escAttrJs(r.id)})">
                     ${cardThumbHtml(r, venueVideoOf(r))}
                     <div class="restaurant-info">
                         <div class="restaurant-name">${escapeHtml(r.name)}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
                         <div class="price-row">📍 ${escapeHtml([r.neighborhood, r.city].filter(Boolean).join(', '))}</div>
-                        <div class="rating-stars">${'★'.repeat(starCount(r.totalRating))}${'☆'.repeat(5 - starCount(r.totalRating))} ${(r.totalRating || 0).toFixed(1)}/5</div>
+                        <div class="rating-stars"><span aria-hidden="true">${cardStars} ${(r.totalRating || 0).toFixed(1)}/5</span> <span aria-hidden="true">${cardCountTxt}</span><span class="sr-only">Rated ${(r.totalRating || 0).toFixed(1)} out of 5 from ${cardCnt === 0 ? 'no reviews yet' : cardCnt + (cardCnt === 1 ? ' review' : ' reviews')}</span></div>
                         <div class="price-row">${pipsToBtc(r.priceRange)} · ${btcPips(r.avgPrice)} per person</div>
                     </div>
                 </div>
