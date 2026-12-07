@@ -1184,10 +1184,14 @@
             object-fit: cover;
             display: block;
         }
+        /* Owner QA Dec 7: Back is pinned under the app header (fixed), not
+           painted on the hero photo — reachable wherever you are on the page.
+           top is set by syncStickySearch() from the real header height; left
+           tracks the 760px content column. */
         .detail-hero-back {
-            position: absolute;
-            top: 12px;
-            left: 12px;
+            position: fixed;
+            top: 70px;
+            left: max(16px, calc(50vw - 364px));
             background: rgba(0,0,0,0.55);
             color: #fff;
             border: none;
@@ -1195,6 +1199,8 @@
             padding: 8px 14px;
             font-size: 13px;
             cursor: pointer;
+            z-index: 95; /* under the header (100), under reels (440)/lightbox (450) */
+            backdrop-filter: blur(4px);
         }
         .detail-hero-info {
             position: absolute;
@@ -1437,7 +1443,6 @@
         .hero-slide { position: relative; min-width: 100%; height: 100%; scroll-snap-align: start; cursor: pointer; }
         .hero-slide img, .hero-slide video { width: 100%; height: 100%; display: block; object-fit: cover; }
         .hero-dots { position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; pointer-events: none; z-index: 2; }
-        .detail-hero-back { z-index: 3; }
         .detail-hero-info { z-index: 2; }
         /* Carousel nav (owner UX fix): dots alone gave no way to advance. Arrows + tappable dots. */
         .car-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(0,0,0,0.45); color: #fff; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -2153,6 +2158,8 @@
             const header = document.querySelector('.header');
             const search = document.getElementById('searchContainer');
             if (header && search) search.style.top = header.offsetHeight + 'px';
+            const back = document.querySelector('#restaurantDetail .detail-hero-back');
+            if (header && back) back.style.top = (header.offsetHeight + 8) + 'px';
         }
 
         // Initialize
@@ -2365,8 +2372,8 @@
                 }).join('');
 
             el.innerHTML = `
+                <button class="detail-hero-back" onclick="goBackFromRestaurant()" aria-label="Back to Discover">← Back</button>
                 <div class="detail-hero" style="margin-top:8px;">
-                    <button class="detail-hero-back" onclick="goBackFromRestaurant()">← Back</button>
                     ${detailHeroMediaHtml(r, reviewsFor, noPhoto)}
                     <div class="detail-hero-info">
                         <div class="detail-name">${escapeHtml(r.name)}${r.imported ? ' <span class="source-chip">via ' + escapeHtml(r.imported) + '</span>' : ''}${r.acceptsBtc ? ' <span class="btc-badge">₿ Bitcoin</span>' : ''}</div>
@@ -2395,6 +2402,7 @@
                 <h3 style="margin:18px 0 4px;font-size:15px;">Reviews (${n || checkins})</h3>
                 ${reviewsHtml}
             `;
+            syncStickySearch(); // pin the Back pill under the real header height
         }
 
         // ===== Media engine (owner decision 2026-12-05: VIDEO-FIRST) =====
