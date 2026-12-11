@@ -2769,23 +2769,25 @@
                 }, 120);
             };
             // Owner QA Dec 7: a clean tap on the photo exits (X still works too).
-            // Swipe/drag must NOT exit: require small movement, short duration, and
-            // no track scroll between press and release. Buttons/videos keep their
-            // own gestures (zap pill, arrows, dots, video controls live outside the
-            // track or are excluded here).
+            // Owner QA Dec 11: swipe-then-tap MUST exit — the old "no track scroll
+            // between press and release" rule ate taps because scroll-snap/inertia
+            // keeps the track moving after the finger lifts (and on touch, pressing
+            // pauses it mid-gesture, so release-time checks can't tell either).
+            // The gesture itself decides: <12px movement + <400ms = tap = exit.
+            // Swipes move the finger (they page the carousel, never close); the
+            // zap pill, arrows, dots and video controls are excluded.
             if (!track._tapCloseWired) {
                 track._tapCloseWired = true;
                 let lbTap = null;
                 track.addEventListener('pointerdown', (e) => {
-                    lbTap = { x: e.clientX, y: e.clientY, t: Date.now(), left: track.scrollLeft };
+                    lbTap = { x: e.clientX, y: e.clientY, t: Date.now() };
                 });
                 track.addEventListener('pointerup', (e) => {
                     if (!lbTap) return;
+                    const quick = Date.now() - lbTap.t < 400;
                     const dx = Math.abs(e.clientX - lbTap.x), dy = Math.abs(e.clientY - lbTap.y);
-                    const quick = Date.now() - lbTap.t < 350;
-                    const scrolled = Math.abs(track.scrollLeft - lbTap.left) > 4;
                     lbTap = null;
-                    if (quick && dx < 10 && dy < 10 && !scrolled
+                    if (quick && dx < 12 && dy < 12
                         && !(e.target.closest && e.target.closest('video,button'))) {
                         closeLightbox();
                     }
@@ -2886,6 +2888,58 @@
             else if (e.key === 'ArrowRight') { lightboxStep(1); e.preventDefault(); }
             else if (e.key === 'Escape') closeLightbox();
         });
+
+        // Owner ask Dec 11: swipe left→right from the screen edge = go back a
+        // page (iOS-style), mirroring the Back buttons on the venue and review
+        // pages. Deliberately conservative: starts within 44px of the left edge,
+        // never over a horizontal scroller (hero/review strips), an open
+        // lightbox/reels/modal, or form controls, so it can't fight a photo
+        // swipe or a text selection.
+        (function wireSwipeBack() {
+            const EDGE = 44, MIN_DX = 110, MAX_DT = 550;
+            function inHScroller(el) {
+                for (let n = el; n && n !== document.body; n = n.parentElement) {
+                    if (n.scrollWidth > n.clientWidth + 8 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true;
+                }
+                return false;
+            }
+            function backAction() {
+                if (document.getElementById('lightboxOverlay').classList.contains('active')) return null;
+                if (document.getElementById('reelsOverlay').classList.contains('active')) return null;
+                if (document.querySelector('.modal.active')) return null;
+                const active = document.querySelector('.page.active');
+                if (!active) return null;
+                if (active.id === 'restaurantPage') return goBackFromRestaurant;
+                if (active.id === 'reviewPage') return goBackFromReview;
+                return null;
+            }
+            let st = null;
+            document.addEventListener('touchstart', (e) => {
+                st = null;
+                if (e.touches.length !== 1 || !backAction()) return;
+                const t = e.touches[0];
+                if (t.clientX > EDGE) return;
+                const el = document.elementFromPoint(t.clientX, t.clientY);
+                if (!el || inHScroller(el) || el.closest('button,input,select,textarea,video,a')) return;
+                st = { x: t.clientX, y: t.clientY, t: Date.now() };
+            }, { passive: true });
+            document.addEventListener('touchmove', (e) => {
+                if (!st) return;
+                const t = e.touches[0];
+                // drifted into a vertical scroll before any real rightward pull
+                if (Math.abs(t.clientY - st.y) > 70 && (t.clientX - st.x) < 24) st = null;
+            }, { passive: true });
+            document.addEventListener('touchend', (e) => {
+                if (!st) return;
+                const t = e.changedTouches[0], g = st; st = null;
+                const dx = t.clientX - g.x, dy = Math.abs(t.clientY - g.y), dt = Date.now() - g.t;
+                if (dx >= MIN_DX && dx > 2 * dy && dt <= MAX_DT) {
+                    const fn = backAction();
+                    if (fn) fn();
+                }
+            }, { passive: true });
+            document.addEventListener('touchcancel', () => { st = null; }, { passive: true });
+        })();
 
         // --- Review-form media picker (upload happens inside submitReview) ---
         let pendingMedia = []; // [{kind:'video'|'image', file, objUrl}]
