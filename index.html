@@ -1427,7 +1427,7 @@
         .lightbox-overlay { position: fixed; inset: 0; background: #000; z-index: 450; display: none; flex-direction: column; }
         .lightbox-overlay.active { display: flex; }
         .lightbox-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; color: rgba(255,255,255,0.85); font-size: 12px; font-weight: 600; }
-        .lightbox-track { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .lightbox-track { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
         .lightbox-track::-webkit-scrollbar { display: none; }
         .lightbox-item { min-width: 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; }
         .lightbox-item img, .lightbox-item video { max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -2691,6 +2691,12 @@
         let lightboxItems = [];
         let lightboxIdx = 0;
         let lightboxSourceSet = null; // setId the lightbox was opened from (hero-… enables close-sync)
+        // Owner QA Dec 11: WebKit re-hit-tests the gesture's terminal CLICK after
+        // a pointerup-time close, so that same tap lands on the venue photo under
+        // the removed overlay and re-opens it — user sees "tap again does nothing".
+        // For a short window after any close, a fresh openLightbox from a stale
+        // click is swallowed; a real human tap comes later and works normally.
+        let lightboxSuppressUntil = 0;
         const _lud16Cache = {}; // pubkey -> lightning address (or '') — per-photo zap lookups
         const _mediaSets = {}; // set id -> [{type,url,thumb,caption}] captured at render time
 
@@ -2749,6 +2755,10 @@
         }
 
         function openLightbox(items, index, sourceSetId) {
+            // Swallow the stale reopen-click of the gesture that just closed the
+            // lightbox (owner QA Dec 11 — WebKit terminal-click hit-through).
+            if (!document.getElementById('lightboxOverlay').classList.contains('active')
+                && Date.now() < lightboxSuppressUntil) return;
             lightboxSourceSet = sourceSetId || null;
             lightboxItems = (items || []).filter(m => m && safeUrl(m.url));
             if (!lightboxItems.length) return;
@@ -2768,31 +2778,44 @@
                     lightboxSync(i);
                 }, 120);
             };
-            // Owner QA Dec 7: a clean tap on the photo exits (X still works too).
-            // Owner QA Dec 11: swipe-then-tap MUST exit — the old "no track scroll
-            // between press and release" rule ate taps because scroll-snap/inertia
-            // keeps the track moving after the finger lifts (and on touch, pressing
-            // pauses it mid-gesture, so release-time checks can't tell either).
-            // The gesture itself decides: <12px movement + <400ms = tap = exit.
-            // Swipes move the finger (they page the carousel, never close); the
-            // zap pill, arrows, dots and video controls are excluded.
+            // Owner QA Dec 7/11: a clean tap on the photo exits (X still works).
+            // MUST close on CLICK, not pointerup. pointerup removes the overlay
+            // mid-gesture; the tap's terminal click then re-hit-tests on touch
+            // engines and lands on the venue photo underneath (onclick =
+            // openLightboxSet), reopening it — the "tap again does nothing /
+            // flashes big-photo↔page" bug (owner repro Dec 11). Closing on the
+            // click keeps that click on the overlay so nothing hit-throughs, and
+            // browsers already suppress click during a scroll, so a swipe never
+            // closes it. Video controls, zap pill, arrows and dots are excluded.
             if (!track._tapCloseWired) {
                 track._tapCloseWired = true;
-                let lbTap = null;
+                let lbDown = null;
+                const overlay = document.getElementById('lightboxOverlay');
+                const isControl = (e) => !!(e.target.closest && e.target.closest('video,button,.car-arrow,.hdot,.lightbox-zap,.lightbox-cap'));
+                const tapShape = (e) => lbDown && !isControl(e) && (Date.now() - lbDown.t < 500)
+                    && Math.abs(e.clientX - lbDown.x) <= 12 && Math.abs(e.clientY - lbDown.y) <= 12;
                 track.addEventListener('pointerdown', (e) => {
-                    lbTap = { x: e.clientX, y: e.clientY, t: Date.now() };
-                });
+                    lbDown = { x: e.clientX, y: e.clientY, t: Date.now() };
+                }, { passive: true });
+                // Primary: pointerup (fast, fires on desktop and Android). The
+                // reopen it provokes on WebKit (terminal click re-hit-tests to
+                // the photo underneath) is swallowed by lightboxSuppressUntil.
                 track.addEventListener('pointerup', (e) => {
-                    if (!lbTap) return;
-                    const quick = Date.now() - lbTap.t < 400;
-                    const dx = Math.abs(e.clientX - lbTap.x), dy = Math.abs(e.clientY - lbTap.y);
-                    lbTap = null;
-                    if (quick && dx < 12 && dy < 12
-                        && !(e.target.closest && e.target.closest('video,button'))) {
-                        closeLightbox();
-                    }
+                    const ok = tapShape(e) && overlay.classList.contains('active');
+                    if (ok) closeLightbox();
+                }, { passive: true });
+                // Fallback: the overlay's own click (iOS engines that swallow
+                // pointerup on gesture arbitration). Harmless double-guard: after
+                // the pointerup close, overlay is already inactive → skipped.
+                overlay.addEventListener('click', (e) => {
+                    const ok = tapShape(e) && overlay.classList.contains('active');
+                    lbDown = null;
+                    if (ok) closeLightbox();
                 });
-                track.addEventListener('pointercancel', () => { lbTap = null; });
+                // NB: pointercancel does NOT clear lbDown — iOS fires cancel then
+                // click for zoom-arbitrated taps; a real swipe is still rejected
+                // by tapShape's movement/duration checks at click time.
+                track.addEventListener('dragstart', (e) => e.preventDefault()); // no image ghost-drag
             }
             requestAnimationFrame(() => {
                 const slide = track.children[idx];
@@ -2836,6 +2859,10 @@
         }
 
         function closeLightbox() {
+            // Reopen guard for the SAME physical tap: after this closes (or the X
+            // button does), the engine may deliver the gesture's click to the
+            // venue photo now under the finger → openLightboxSet → flicker.
+            lightboxSuppressUntil = Date.now() + 350;
             // Owner QA Dec 7: if you flipped to another photo inside the lightbox,
             // the page's hero carousel lands on that same photo when it closes —
             // the website "knows" you switched pictures. Programmatic scrollLeft
