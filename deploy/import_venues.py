@@ -327,8 +327,15 @@ def wd_enrich(name, coord, wd_list):
 RETAIL_HINTS = re.compile(r"\b(grocery|supermarket|convenience|pharmacy|candy store|gas station|"
                           r"catering|wholesale|food processing|packing plant|commissary|mobile food|"
                           r"vending|food stand)\b", re.I)
-BAR_HINTS = re.compile(r"\b(pub|tavern|lounge|cocktail|tap ?room|brew ?pub|beer garden|bar & grille|bar & restaurant)\b|"
-                       r"(^|[^a-z])bar($|[^a-z])", re.I)
+
+
+def barish(name, cuisine0):
+    """Category 'bars' (-> Experiences section) for real drinking venues. A bare
+    word 'bar' only counts when it isn't a juice/coffee/dessert counter."""
+    if re.search(r"\b(pub|tavern|lounge|cocktail|tap ?room|brew ?pub|beer garden)\b", name, re.I):
+        return True
+    foodish = re.search(r"juice|smoothie|coffee|cafe|bakery|dessert|donut|ice cream|yogurt|tea", name + " " + (cuisine0 or ""), re.I)
+    return bool(re.search(r"(^|[^a-z])bar($|[^a-z])|\bbars?\b", name, re.I)) and not foodish
 
 
 def main_hood(args):
@@ -388,7 +395,7 @@ def main_hood(args):
             "city": "New York",
             "address": street,
             "cuisine": cuisines[:3] or ["Local"],
-            "category": "bars" if BAR_HINTS.search(r["dba"]) else "food",
+            "category": "bars" if barish(r["dba"], (cuisines or [""])[0]) else "food",
             "photo": (w or {}).get("photo", "").replace("http://", "https://", 1),
             "website": (w or {}).get("website", "") or "#",
             "description": "",  # credits appended below
