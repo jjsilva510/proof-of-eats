@@ -67,7 +67,12 @@ STOP_TOKENS = {"THE", "OF", "AND", "AT", "IN", "NYC", "NY", "INC", "LLC", "CORP"
 
 CHAIN_HINTS = re.compile(
     r"\b(starbucks|mcdonald|burger king|taco bell|wendy|chipotle|subway|panera|"
-    r"delta mart|7.?eleven|walmart|key food|halal coins|chipotle's|pret a manger)\b", re.I)
+    r"delta mart|7.?eleven|walmart|key food|halal coins|chipotle's|pret a manger|"
+    r"dunkin|chick.?fil|kfc|popeyes|domino|pizza hut|little caesar|ihop|denny|"
+    r"walgreens|cvd?|cvs|shake shack|shake? shack|jamba|juice world|baskin|carvel|"
+    r"ben & jer|cold stone|five guy|wing stop|new york bagel|best bagel|"
+    r"a&w|sonic|arby|jersey micro|moe's southwest|red lobster|olive garden|"
+    r"five guys?|wakoya|dtz|mr. subs?)\b", re.I)
 
 CUISINE_FIX = {
     "jewish cuisine": "Kosher/Deli", "jewish delicatessen": "Kosher/Deli",
@@ -230,11 +235,231 @@ def dohmh_lookup(name, table, coord):
     return best if best_score >= 0.60 else None
 
 
+ACRONYM_KEEP = {"NYC", "TATM", "KTV", "CNN", "USA", "HDFC", "ATM", "BBQ", "DUMBO"}
+
+
+def clean_dba(dba):
+    """DOHMH names arrive ALL-CAPS. Proper title case, small words lowercase,
+    hyphenated/apostrophe parts capitalized (Chick-Fil-A style), known acronyms kept."""
+    small = {"of", "and", "the", "at", "a", "de", "la", "el", "y", "&", "'n"}
+    parts = re.split(r"(\s+)", dba.strip())
+    out = []
+    for p in parts:
+        if p.strip() == "":
+            out.append(p)
+            continue
+        def cap_word(w):
+            if w.upper() in ACRONYM_KEEP:
+                return w.upper()
+            lw = w.lower()
+            if lw.strip("'") in small and out and any(o.strip() for o in out):
+                return lw
+            # title-case the word; keep fragments after an apostrophe lowercase
+            # (DOHMH input is ALL-CAPS: "GELAY'S" -> "Gelay's", "SEAN OG'S" -> "Sean Og's")
+            subs = re.split(r"([-/'’])", lw)
+            outp = []
+            for i, s in enumerate(subs):
+                if s in "-/'’":
+                    outp.append(s)
+                elif i and subs[i - 1] == "'":
+                    outp.append(s)
+                elif s[:2].lower() in {"mc", "mb"}:
+                    outp.append(s[:2].upper() + s[2:])
+                else:
+                    outp.append(s[:1].upper() + s[1:])
+            return "".join(outp)
+        out.append(cap_word(p))
+    s = "".join(out)
+    return re.sub(r"\s{2,}", " ", s).strip()
+
+
+def chain_hit(name):
+    return bool(CHAIN_HINTS.search(name))
+
+
+def hood_dohmh(lat, lon, radius_m, zips):
+    """Every establishment inside the geofence with a recent (=> open) inspection."""
+    fields = "camis,dba,boro,building,street,zipcode,cuisine_description,grade,latitude,longitude"
+    rows, off = [], 0
+    while True:
+        batch = get(SOCRATA, params={
+            "$select": fields + ",MAX(inspection_date) as last_seen",
+            "$where": f"within_circle(location, {lat}, {lon}, {radius_m}) AND inspection_date >= '{RECENT_SINCE}'",
+            "$group": fields, "$order": "camis", "$limit": "10000", "$offset": str(off)}, timeout=90)
+        rows += batch
+        if len(batch) < 10000:
+            break
+        off += 10000
+    best = {}
+    for r in rows:
+        r["inspection_date"] = r.pop("last_seen", "")
+        k = r.get("camis")
+        if not k:
+            continue
+        try:  # second-pass local gate: Socrata circle is on establishment lot point
+            if dist_m((lat, lon), (float(r["latitude"]), float(r["longitude"]))) > radius_m:
+                continue
+        except (KeyError, TypeError, ValueError):
+            continue
+        if zips and r.get("zipcode") not in zips:
+            continue
+        if k not in best or r.get("inspection_date", "") > best[k].get("inspection_date", ""):
+            best[k] = r
+    return list(best.values())
+
+
+def wd_enrich(name, coord, wd_list):
+    """Attach Commons photo/website/cuisine if the venue has a Wikidata entry
+    within MATCH_RADIUS_M and a similar name (most hood spots: no, that's fine)."""
+    target = " ".join(norm(name))
+    best = None
+    for w in wd_list:
+        if not w["coord"]:
+            continue
+        if dist_m(coord, w["coord"]) > MATCH_RADIUS_M:
+            continue
+        if difflib.SequenceMatcher(None, " ".join(norm(w["name"])), target).ratio() >= 0.60:
+            best = w
+            break
+    return best
+
+
+RETAIL_HINTS = re.compile(r"\b(grocery|supermarket|convenience|pharmacy|candy store|gas station|"
+                          r"catering|wholesale|food processing|packing plant|commissary|mobile food|"
+                          r"vending|food stand)\b", re.I)
+BAR_HINTS = re.compile(r"\b(pub|tavern|lounge|cocktail|tap ?room|brew ?pub|beer garden|bar & grille|bar & restaurant)\b|"
+                       r"(^|[^a-z])bar($|[^a-z])", re.I)
+
+
+def main_hood(args):
+    if not args.center:
+        print("--hood needs --center lat,lon", file=sys.stderr)
+        sys.exit(2)
+    clat, clon = (float(x) for x in args.center.split(","))
+    hood = args.hood
+    slug = re.sub(r"[^a-z0-9]+", "-", hood.lower()).strip("-")
+    out = args.out if args.out != "deploy/venues-imported.json" else f"deploy/venues-{slug}.json"
+
+    est = hood_dohmh(clat, clon, args.radius_m, args.zip)
+    print(f"{hood}: {len(est)} open establishments in geofence")
+
+    # Wikidata pass for photo/website enrichment of any notable spots in the hood
+    wd_list = []
+    for r in wikidata_venues(args.limit):
+        wd_list.append({"name": r["name"]["value"], "photo": r["image"]["value"],
+                        "coord": parse_point((r.get("coord") or {}).get("value", "")),
+                        "website": (r.get("website") or {}).get("value", ""),
+                        "cuisine": (r.get("cuisine") or {}).get("value", "")})
+
+    by_name = {}
+    for r in est:
+        raw = r.get("dba", "").strip()
+        if not raw or chain_hit(raw) or RETAIL_HINTS.search(raw):
+            continue
+        key = " ".join(norm(raw))
+        if key in by_name and by_name[key].get("inspection_date", "") >= r.get("inspection_date", ""):
+            continue
+        by_name[key] = r
+
+    venues = []
+    for r in by_name.values():
+        try:
+            coord = (float(r["latitude"]), float(r["longitude"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+        w = wd_enrich(r["dba"], coord, wd_list)
+        name = (w or {}).get("name") or clean_dba(r["dba"])
+        cuisines = []
+        if r.get("cuisine_description"):
+            c = fix_cuisine(r["cuisine_description"])
+            if c and c != "Food":
+                cuisines.append(c)
+        if w and w.get("cuisine"):
+            c = fix_cuisine(w["cuisine"])
+            if c and c not in cuisines:
+                cuisines.append(c)
+        desc_bits = [f"NYC DOHMH health grade {r['grade']}" if r.get("grade") in ("A", "B") else ""]
+        street = f"{r.get('building', '')} {r.get('street', '')}".strip()
+        street = re.sub(r"^(0|-)\s+", "", re.sub(r"\s{2,}", " ", street))
+        street = " ".join(w.title() if w.isalpha() else w for w in street.split())  # "39 AVENUE" -> "39 Avenue"
+        venues.append({
+            "name": name,
+            "neighborhood": hood,
+            "city": "New York",
+            "address": street,
+            "cuisine": cuisines[:3] or ["Local"],
+            "category": "bars" if BAR_HINTS.search(r["dba"]) else "food",
+            "photo": (w or {}).get("photo", "").replace("http://", "https://", 1),
+            "website": (w or {}).get("website", "") or "#",
+            "description": "",  # credits appended below
+            "_desc_bits": [b for b in desc_bits if b],
+            "_source": {"camis": r.get("camis", ""), "dohmh_dba": r["dba"],
+                        "zip": r.get("zipcode", ""), "grade": r.get("grade", ""),
+                        "last_inspection": r.get("inspection_date", "")[:10],
+                        "wikidata": None, "coord": [round(x, 6) for x in coord]},
+        })
+
+    # Commons attribution for the venues that got a Wikidata photo
+    with_photo = [v for v in venues if v["photo"]]
+    metas = commons_meta([v["photo"] for v in with_photo])
+    for v in with_photo:
+        v["photo"] += "?width=1200"
+        title = "File:" + urllib.parse.unquote_plus(v["photo"].split("?")[0].rsplit("/", 1)[-1])
+        artist, lic = metas.get(title, ("", ""))
+        credit = " / ".join(x for x in (artist, lic) if x)
+        if credit:
+            v["_desc_bits"].append(f"Photo: {credit} via Wikimedia Commons")
+    for v in venues:
+        v["description"] = " · ".join(v.pop("_desc_bits") + ["Seeded from NYC Open Data (DOHMH)"])
+
+    # Select: grade A first, then most-recent inspection WITHIN each cuisine, and
+    # round-robin across cuisines so the 30-slot draft spans the neighborhood's
+    # food identity instead of whatever was inspected last week.
+    def _rank(v):
+        s = v["_source"]
+        gr = {"A": 0, "B": 1, "C": 2}.get(s["grade"], 3)
+        d = int((s["last_inspection"] or "0").replace("-", ""))
+        return (gr, -d)
+    venues.sort(key=_rank)
+    groups, order = {}, []
+    for v in venues:
+        key = v["cuisine"][0]
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(v)
+    out_list, i = [], 0
+    while len(out_list) < args.limit and any(groups.values()):
+        for key in order:  # stable cuisine round-robin
+            if groups[key]:
+                out_list.append(groups[key].pop(0))
+                if len(out_list) >= args.limit:
+                    break
+        i += 1
+
+    note = {"_comment": f"MACHINE DRAFT — {hood} (New York) via `python3 deploy/import_venues.py --hood {hood} --center {args.center} --radius-m {args.radius_m} --zip {' --zip '.join(args.zip)} --limit {args.limit}`. "
+           "Source: NYC Open Data DOHMH inspections (official; liveness-gated <=18mo). "
+           "NOT hand-verified, NOT published. Owner: cull lookalikes/border bleed, rewrite descriptions in your voice, then "
+           "`node deploy/seed.js <file>` dry-run and, with explicit go-ahead, GRUBSEAL_NSEC=... --publish. Reviews: never scraped."}
+    with open(out, "w") as fh:
+        json.dump([note] + out_list, fh, indent=2)
+    graded = sum(1 for v in out_list if v["_source"]["grade"] == "A")
+    photos = sum(1 for v in out_list if v["photo"])
+    print(f"wrote {out}: {len(out_list)} venues ({graded} grade A, {photos} with photo)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="deploy/venues-imported.json")
     ap.add_argument("--limit", type=int, default=40)
+    ap.add_argument("--hood", help="neighborhood mode: seed from DOHMH inside the geofence, e.g. Woodside")
+    ap.add_argument("--center", help="hood mode: lat,lon center")
+    ap.add_argument("--radius-m", type=int, default=1150)
+    ap.add_argument("--zip", action="append", default=[], help="hood mode: keep only these ZIPs (repeatable)")
     args = ap.parse_args()
+
+    if args.hood:
+        return main_hood(args)
 
     rows = wikidata_venues(args.limit)
     print(f"wikidata rows: {len(rows)}")

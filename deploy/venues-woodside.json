@@ -1,0 +1,755 @@
+[
+  {
+    "_comment": "MACHINE DRAFT \u2014 Woodside (New York) via `python3 deploy/import_venues.py --hood Woodside --center 40.7465,-73.9030 --radius-m 1250 --zip 11377 --limit 30`. Source: NYC Open Data DOHMH inspections (official; liveness-gated <=18mo). NOT hand-verified, NOT published. Owner: cull lookalikes/border bleed, rewrite descriptions in your voice, then `node deploy/seed.js <file>` dry-run and, with explicit go-ahead, GRUBSEAL_NSEC=... --publish. Reviews: never scraped."
+  },
+  {
+    "name": "Sripraphai",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "64-15 39 Avenue",
+    "cuisine": [
+      "Thai"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "41461099",
+      "dohmh_dba": "SRIPRAPHAI",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-12-08",
+      "wikidata": null,
+      "coord": [
+        40.746398,
+        -73.899602
+      ]
+    }
+  },
+  {
+    "name": "Stop Inn Restaurant & Cafe",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "60-22 Roosevelt Avenue",
+    "cuisine": [
+      "American"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "41305627",
+      "dohmh_dba": "STOP INN RESTAURANT & CAFE",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-11-30",
+      "wikidata": null,
+      "coord": [
+        40.745499,
+        -73.904121
+      ]
+    }
+  },
+  {
+    "name": "El Sabroso Coffee Shop",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "64-04 Roosevelt Avenue",
+    "cuisine": [
+      "Latin American"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "41642539",
+      "dohmh_dba": "EL SABROSO COFFEE SHOP",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-11-19",
+      "wikidata": null,
+      "coord": [
+        40.745945,
+        -73.89987
+      ]
+    }
+  },
+  {
+    "name": "King Teriyaki & Sushi",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "39-67 61 Street",
+    "cuisine": [
+      "Other"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50193945",
+      "dohmh_dba": "KING TERIYAKI & SUSHI",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-11-16",
+      "wikidata": null,
+      "coord": [
+        40.745372,
+        -73.903472
+      ]
+    }
+  },
+  {
+    "name": "Montbrew Cafe",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "50-17 Skillman Avenue",
+    "cuisine": [
+      "Indian"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50188998",
+      "dohmh_dba": "MONTBREW CAFE",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-11-06",
+      "wikidata": null,
+      "coord": [
+        40.746113,
+        -73.914052
+      ]
+    }
+  },
+  {
+    "name": "Matsuri",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "39-56 61 Street",
+    "cuisine": [
+      "Japanese"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50067408",
+      "dohmh_dba": "MATSURI",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-11-05",
+      "wikidata": null,
+      "coord": [
+        40.745784,
+        -73.903313
+      ]
+    }
+  },
+  {
+    "name": "Gina's Pizza",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "60-24 Queens Boulevard",
+    "cuisine": [
+      "Pizza"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "40867120",
+      "dohmh_dba": "GINA'S PIZZA",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-10-28",
+      "wikidata": null,
+      "coord": [
+        40.741448,
+        -73.904109
+      ]
+    }
+  },
+  {
+    "name": "Tyang Gelay's Grill",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "68-28 Roosevelt Avenue",
+    "cuisine": [
+      "Filipino"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50135623",
+      "dohmh_dba": "TYANG GELAY'S GRILL",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-10-22",
+      "wikidata": null,
+      "coord": [
+        40.746256,
+        -73.896906
+      ]
+    }
+  },
+  {
+    "name": "Lhasa Snack Cafe",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "69-11C Roosevelt Avenue",
+    "cuisine": [
+      "Asian/Asian Fusion"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50138565",
+      "dohmh_dba": "LHASA SNACK CAFE",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-10-22",
+      "wikidata": null,
+      "coord": [
+        40.746356,
+        -73.896126
+      ]
+    }
+  },
+  {
+    "name": "Peking BBQ",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "58-11 Woodside Avenue",
+    "cuisine": [
+      "Chinese"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "40391498",
+      "dohmh_dba": "PEKING BBQ",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-10-01",
+      "wikidata": null,
+      "coord": [
+        40.745597,
+        -73.906287
+      ]
+    }
+  },
+  {
+    "name": "69 Bar",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "38-21 69 Street",
+    "cuisine": [
+      "Bottled Beverages"
+    ],
+    "category": "bars",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "41420397",
+      "dohmh_dba": "69 BAR",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-08-19",
+      "wikidata": null,
+      "coord": [
+        40.746886,
+        -73.896421
+      ]
+    }
+  },
+  {
+    "name": "Sean Og's Irish Pub",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "60-02 Woodside Avenue",
+    "cuisine": [
+      "Irish"
+    ],
+    "category": "bars",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "40673089",
+      "dohmh_dba": "SEAN OG'S IRISH PUB",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-08-13",
+      "wikidata": null,
+      "coord": [
+        40.74506,
+        -73.904321
+      ]
+    }
+  },
+  {
+    "name": "La Fe Bakery & Coffee Shop",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "39-08 64 Street",
+    "cuisine": [
+      "Mexican"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "41276492",
+      "dohmh_dba": "LA FE BAKERY & COFFEE SHOP",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-08-13",
+      "wikidata": null,
+      "coord": [
+        40.74619,
+        -73.899949
+      ]
+    }
+  },
+  {
+    "name": "Daro's Pizza & Fried Chicken",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "68-14 Roosevelt Avenue",
+    "cuisine": [
+      "Chicken"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "41713178",
+      "dohmh_dba": "DARO'S PIZZA & FRIED CHICKEN",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-07-28",
+      "wikidata": null,
+      "coord": [
+        40.746247,
+        -73.896996
+      ]
+    }
+  },
+  {
+    "name": "Fay Da Bakery",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "61-31 Roosevelt Avenue",
+    "cuisine": [
+      "Bakery Products/Desserts"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50056338",
+      "dohmh_dba": "FAY DA BAKERY",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-07-28",
+      "wikidata": null,
+      "coord": [
+        40.745698,
+        -73.902544
+      ]
+    }
+  },
+  {
+    "name": "Sabor Peruano Iii",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "60-21 39 Avenue",
+    "cuisine": [
+      "Peruvian"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50144953",
+      "dohmh_dba": "SABOR PERUANO III",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-04-22",
+      "wikidata": null,
+      "coord": [
+        40.747359,
+        -73.903314
+      ]
+    }
+  },
+  {
+    "name": "Woodside Pizza",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "44-06 60 Street",
+    "cuisine": [
+      "Italian"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "41559082",
+      "dohmh_dba": "WOODSIDE PIZZA",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-02-25",
+      "wikidata": null,
+      "coord": [
+        40.742016,
+        -73.904477
+      ]
+    }
+  },
+  {
+    "name": "El Rey de Los Tacos",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "49-06 43 Avenue",
+    "cuisine": [
+      "Tex-Mex"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "40964100",
+      "dohmh_dba": "EL REY DE LOS TACOS",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-02-02",
+      "wikidata": null,
+      "coord": [
+        40.744544,
+        -73.91539
+      ]
+    }
+  },
+  {
+    "name": "Boba Fries",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "61-05 39 Avenue",
+    "cuisine": [
+      "Coffee/Tea"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50146611",
+      "dohmh_dba": "BOBA FRIES",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2025-12-08",
+      "wikidata": null,
+      "coord": [
+        40.747142,
+        -73.902481
+      ]
+    }
+  },
+  {
+    "name": "F. Ottomanelli",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "60-15 Woodside Avenue",
+    "cuisine": [
+      "Hamburgers"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "41628404",
+      "dohmh_dba": "F. OTTOMANELLI",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2025-12-04",
+      "wikidata": null,
+      "coord": [
+        40.745068,
+        -73.904285
+      ]
+    }
+  },
+  {
+    "name": "Ju-Go Juice Bar",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "41-54 52 Street",
+    "cuisine": [
+      "Juice, Smoothies, Fruit Salads"
+    ],
+    "category": "bars",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50106994",
+      "dohmh_dba": "JU-GO JUICE BAR",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2025-12-04",
+      "wikidata": null,
+      "coord": [
+        40.745563,
+        -73.912205
+      ]
+    }
+  },
+  {
+    "name": "The Palace",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "63-01 Roosevelt Avenue",
+    "cuisine": [
+      "Fusion"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50152947",
+      "dohmh_dba": "THE PALACE",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2025-12-02",
+      "wikidata": null,
+      "coord": [
+        40.745847,
+        -73.900942
+      ]
+    }
+  },
+  {
+    "name": "The Broski Grill",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "53-26 Roosevelt Avenue",
+    "cuisine": [
+      "Mediterranean"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50129888",
+      "dohmh_dba": "THE BROSKI GRILL",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2025-09-22",
+      "wikidata": null,
+      "coord": [
+        40.744552,
+        -73.911178
+      ]
+    }
+  },
+  {
+    "name": "Sik Gaek",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "49-11 Roosevelt Avenue",
+    "cuisine": [
+      "Korean"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50187867",
+      "dohmh_dba": "SIK GAEK",
+      "zip": "11377",
+      "grade": "C",
+      "last_inspection": "2026-10-22",
+      "wikidata": null,
+      "coord": [
+        40.743208,
+        -73.915626
+      ]
+    }
+  },
+  {
+    "name": "Filomena's Cafe & Market",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "69-02 Queens Boulevard",
+    "cuisine": [
+      "Sandwiches"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50186393",
+      "dohmh_dba": "FILOMENA'S CAFE & MARKET",
+      "zip": "11377",
+      "grade": "N",
+      "last_inspection": "2026-12-08",
+      "wikidata": null,
+      "coord": [
+        40.740227,
+        -73.895678
+      ]
+    }
+  },
+  {
+    "name": "Ruma's Kitchen",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "37-01 61 Street",
+    "cuisine": [
+      "Bangladeshi"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50063458",
+      "dohmh_dba": "RUMA'S KITCHEN",
+      "zip": "11377",
+      "grade": "",
+      "last_inspection": "2026-07-01",
+      "wikidata": null,
+      "coord": [
+        40.749186,
+        -73.901767
+      ]
+    }
+  },
+  {
+    "name": "Khan Tong Thai Kitchen",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "57-17 Roosevelt Avenue",
+    "cuisine": [
+      "Thai"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50101309",
+      "dohmh_dba": "KHAN TONG THAI KITCHEN",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-07-07",
+      "wikidata": null,
+      "coord": [
+        40.745356,
+        -73.90729
+      ]
+    }
+  },
+  {
+    "name": "Green Leafs",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "49-01 43 Avenue",
+    "cuisine": [
+      "American"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50129530",
+      "dohmh_dba": "GREEN LEAFS",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-11-23",
+      "wikidata": null,
+      "coord": [
+        40.744577,
+        -73.915534
+      ]
+    }
+  },
+  {
+    "name": "Delicias Ambatenas",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "68-24 Roosevelt Avenue",
+    "cuisine": [
+      "Latin American"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50002243",
+      "dohmh_dba": "DELICIAS AMBATENAS",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-11-10",
+      "wikidata": null,
+      "coord": [
+        40.746253,
+        -73.896931
+      ]
+    }
+  },
+  {
+    "name": "Nanita's To Go",
+    "neighborhood": "Woodside",
+    "city": "New York",
+    "address": "38-04 61 Street",
+    "cuisine": [
+      "Other"
+    ],
+    "category": "food",
+    "photo": "",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Seeded from NYC Open Data (DOHMH)",
+    "_source": {
+      "camis": "50179312",
+      "dohmh_dba": "NANITA'S TO GO",
+      "zip": "11377",
+      "grade": "A",
+      "last_inspection": "2026-01-15",
+      "wikidata": null,
+      "coord": [
+        40.747586,
+        -73.902509
+      ]
+    }
+  }
+]
