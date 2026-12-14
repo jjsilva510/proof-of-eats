@@ -1,0 +1,581 @@
+[
+  {
+    "_comment": "MACHINE-GENERATED DRAFT (plan 1.2) \u2014 `python3 deploy/import_venues.py --limit 40`. Sources: Wikidata (CC0, notability+Commons photo) x NYC Open Data DOHMH inspections (official: address/ZIP/cuisine/grade + liveness gate: only venues inspected within ~18 months, geofence-matched <450 m). NOT hand-verified, NOT published. Before publishing: owner picks the ~10-15 keepers, sanity-checks addresses (DOHMH dba/boro occasionally disagree \u2014 see _source.camis), rewrites descriptions in human voice, then `node deploy/seed.js deploy/venues-imported.json` (dry-run) and, with owner go-ahead, GRUBSEAL_NSEC=... node deploy/seed.js ... --publish. Reviews are never sourced this way \u2014 signed-authenticity is the moat; scraped Yelp/Google reviews would fake authorship and break it."
+  },
+  {
+    "name": "Lombardi's Pizza",
+    "neighborhood": "Greenwich Village",
+    "city": "New York",
+    "address": "32 SPRING STREET",
+    "cuisine": [
+      "Italian",
+      "Pizza"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Lombardi%27s%20Pizza.jpg?width=1200",
+    "website": "http://www.firstpizza.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Beyond My Ken / CC BY-SA 4.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q564293",
+      "camis": "40402172",
+      "dohmh_dba": "LOMBARDI'S",
+      "zip": "10012",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-04-02"
+    }
+  },
+  {
+    "name": "Serendipity 3",
+    "neighborhood": "Upper East Side",
+    "city": "New York",
+    "address": "225 EAST 60 STREET",
+    "cuisine": [
+      "American"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Entrance%20to%20Serendipity%203%2C%20the%20New%20York%20City%20dessert%20restaurant.jpg?width=1200",
+    "website": "http://www.serendipity3.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Ben W / CC BY-SA 2.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q564516",
+      "camis": "50077169",
+      "dohmh_dba": "SERENDIPITY 3",
+      "zip": "10022",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-03-24"
+    }
+  },
+  {
+    "name": "21 Club",
+    "neighborhood": "Upper East Side",
+    "city": "New York",
+    "address": "65 EAST 55 STREET",
+    "cuisine": [
+      "American"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/21Club.JPG?width=1200",
+    "website": "http://www.21club.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: David Shankbone / CC BY-SA 3.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q618114",
+      "camis": "50070352",
+      "dohmh_dba": "THE CLUB",
+      "zip": "10022",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-11-23"
+    }
+  },
+  {
+    "name": "Per Se",
+    "neighborhood": "Hell's Kitchen",
+    "city": "New York",
+    "address": "10 COLUMBUS CIRCLE",
+    "cuisine": [
+      "French",
+      "New American"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/PerSe.jpg?width=1200",
+    "website": "http://www.perseny.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Gwernol / Public domain via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q1255039",
+      "camis": "41008641",
+      "dohmh_dba": "PER SE",
+      "zip": "10019",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-10-22"
+    }
+  },
+  {
+    "name": "Russian Tea Room",
+    "neighborhood": "Hell's Kitchen",
+    "city": "New York",
+    "address": "150 WEST 57 STREET",
+    "cuisine": [
+      "Russian"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Russian%20Tea%20Room.jpg?width=1200",
+    "website": "http://www.russiantearoomnyc.com",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: LH (talk) / CC BY-SA 3.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q1814591",
+      "camis": "41278212",
+      "dohmh_dba": "THE RUSSIAN TEA ROOM",
+      "zip": "10019",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-11-24"
+    }
+  },
+  {
+    "name": "Lundy's Restaurant",
+    "neighborhood": "Brooklyn",
+    "city": "New York",
+    "address": "1794 SHEEPSHEAD BAY ROAD",
+    "cuisine": [
+      "Russian"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Lundys%20near%20jeh.jpg?width=1200",
+    "website": "https://web.archive.org/web/20071008220903/http://www.lundysrestaurant.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Jim.henderson / Public domain via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q2159331",
+      "camis": "50066388",
+      "dohmh_dba": "GOLDEN LEO RESTAURANT",
+      "zip": "11235",
+      "dohmh_boro": "Brooklyn",
+      "last_inspection": "2026-10-02"
+    }
+  },
+  {
+    "name": "Jean Georges",
+    "neighborhood": "Upper West Side",
+    "city": "New York",
+    "address": "1 CENTRAL PARK WEST",
+    "cuisine": [
+      "French",
+      "New French"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Jean-Georges%20Vongerichten%20at%20his%20flagship%20restaurant.jpg?width=1200",
+    "website": "http://www.jean-georges.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Spaginny at en.wikipedia / CC BY-SA 3.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q2604229",
+      "camis": "40562839",
+      "dohmh_dba": "JEAN-GEORGES",
+      "zip": "10023",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-04-09"
+    }
+  },
+  {
+    "name": "Katz's Delicatessen",
+    "neighborhood": "Lower East Side",
+    "city": "New York",
+    "address": "205 EAST HOUSTON STREET",
+    "cuisine": [
+      "Kosher/Deli",
+      "Sandwiches"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Lozupone%20katz2.png?width=1200",
+    "website": "https://katzsdelicatessen.com",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Alex Lozupone / CC BY-SA 4.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q2611788",
+      "camis": "40732665",
+      "dohmh_dba": "KATZ'S DELICATESSEN",
+      "zip": "10002",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-11-20"
+    }
+  },
+  {
+    "name": "Brooklyn Ice Cream Factory",
+    "neighborhood": "Brooklyn Heights",
+    "city": "New York",
+    "address": "14 OLD FULTON STREET",
+    "cuisine": [
+      "Desserts"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Brooklyn%20Ice%20Cream%20Factory.jpg?width=1200",
+    "website": "http://www.brooklynicecreamfactory.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Public domain via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q4974859",
+      "camis": "50082429",
+      "dohmh_dba": "BROOKLYN ICE CREAM FACTORY",
+      "zip": "11201",
+      "dohmh_boro": "Brooklyn",
+      "last_inspection": "2026-04-08"
+    }
+  },
+  {
+    "name": "Caravaggio",
+    "neighborhood": "Upper East Side",
+    "city": "New York",
+    "address": "23 EAST 74 STREET",
+    "cuisine": [
+      "Italian"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Caravaggio%20restaurant%20E74%20St%20jeh.jpg?width=1200",
+    "website": "http://www.caravaggioristorante.com",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Jim.henderson / CC BY-SA 4.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q5037759",
+      "camis": "41426316",
+      "dohmh_dba": "CARAVAGGIO",
+      "zip": "10021",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-09-17"
+    }
+  },
+  {
+    "name": "Clinton St. Baking Company & Restaurant",
+    "neighborhood": "Lower East Side",
+    "city": "New York",
+    "address": "4 CLINTON STREET",
+    "cuisine": [
+      "New American",
+      "American"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Clinton%20Street%20Baking%20line.jpg?width=1200",
+    "website": "http://www.clintonstreetbaking.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Autopilot / CC BY-SA 3.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q5134231",
+      "camis": "40829514",
+      "dohmh_dba": "CLINTON STREET BAKING COMPANY",
+      "zip": "10002",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-07-21"
+    }
+  },
+  {
+    "name": "Di Fara Pizza",
+    "neighborhood": "Brooklyn",
+    "city": "New York",
+    "address": "1424 AVENUE J",
+    "cuisine": [
+      "Pizza"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/DiFara1.JPG?width=1200",
+    "website": "https://www.difarapizzany.com/",
+    "description": "Photo: Psychocadet / CC BY-SA 3.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q5270027",
+      "camis": "50000923",
+      "dohmh_dba": "DI FARA PIZZERIA",
+      "zip": "11230",
+      "dohmh_boro": "Brooklyn",
+      "last_inspection": "2026-06-08"
+    }
+  },
+  {
+    "name": "Gallagher's Steak House",
+    "neighborhood": "Hell's Kitchen",
+    "city": "New York",
+    "address": "1285 AVENUE OF THE AMERICAS",
+    "cuisine": [
+      "Steakhouse"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Gallaghers-steak.jpg?width=1200",
+    "website": "https://www.gallaghersnysteakhouse.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Americasroof at en.wikipedia / CC BY-SA 3.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q5518818",
+      "camis": "41022144",
+      "dohmh_dba": "MASTRO'S STEAKHOUSE",
+      "zip": "10019",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-11-16"
+    }
+  },
+  {
+    "name": "Gramercy Tavern",
+    "neighborhood": "Greenwich Village",
+    "city": "New York",
+    "address": "42 EAST 20 STREET",
+    "cuisine": [
+      "New American"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Gramercy%20Tavern.jpg?width=1200",
+    "website": "http://www.gramercytavern.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Doug Letterman / CC BY 2.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q5593638",
+      "camis": "41664978",
+      "dohmh_dba": "GRAMERCY TAVERN",
+      "zip": "10003",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-02-18"
+    }
+  },
+  {
+    "name": "Ivan Ramen",
+    "neighborhood": "Lower East Side",
+    "city": "New York",
+    "address": "25 CLINTON STREET",
+    "cuisine": [
+      "Japanese"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/IvanRamen.jpg?width=1200",
+    "website": "https://www.ivanramen.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Kim Ahlstr\u00f6m from Tokyo, Japan / CC BY 2.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q6097298",
+      "camis": "50008894",
+      "dohmh_dba": "IVAN RAMEN",
+      "zip": "10002",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-03-18"
+    }
+  },
+  {
+    "name": "Joe's Shanghai",
+    "neighborhood": "Tribeca",
+    "city": "New York",
+    "address": "46 BOWERY",
+    "cuisine": [
+      "Chinese"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Soup%20dumplings.jpg?width=1200",
+    "website": "http://www.joeshanghairestaurants.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: K-UNIT at English Wikipedia / Public domain via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q6208240",
+      "camis": "50101068",
+      "dohmh_dba": "JOE'S SHANGHAI RESTAURANT",
+      "zip": "10013",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2025-06-12"
+    }
+  },
+  {
+    "name": "Veselka",
+    "neighborhood": "Greenwich Village",
+    "city": "New York",
+    "address": "144 SECOND AVENUE",
+    "cuisine": [
+      "Eastern European"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Veselka%20%281%29.jpg?width=1200",
+    "website": "http://veselka.com",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: BruceSchaff / CC BY-SA 3.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q7923183",
+      "camis": "40384528",
+      "dohmh_dba": "VESELKA",
+      "zip": "10003",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-04-14"
+    }
+  },
+  {
+    "name": "Yonah Schimmel's Knish Bakery",
+    "neighborhood": "Lower East Side",
+    "city": "New York",
+    "address": "137 EAST HOUSTON STREET",
+    "cuisine": [
+      "Jewish/Kosher"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Yonah%20Shimmel%20Knish%20Bakery.jpg?width=1200",
+    "website": "http://www.knishery.com/main.htm",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Urbankayaker at English Wikipedia / Public domain via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q8054887",
+      "camis": "40544576",
+      "dohmh_dba": "YONAH SHIMMEL'S KNISH BAKERY",
+      "zip": "10002",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-03-05"
+    }
+  },
+  {
+    "name": "Kossar's Bialys",
+    "neighborhood": "Lower East Side",
+    "city": "New York",
+    "address": "367 GRAND STREET",
+    "cuisine": [
+      "Bakery",
+      "Bagels/Pretzels"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Kossar%27s%20Bialys%20storefront.jpg?width=1200",
+    "website": "http://www.kossars.com",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Yusuke Toyoda / CC BY-SA 2.5 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q6433415",
+      "camis": "50078532",
+      "dohmh_dba": "KOSSAR'S",
+      "zip": "10002",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-08-18"
+    }
+  },
+  {
+    "name": "Sparks Steak House",
+    "neighborhood": "Midtown East",
+    "city": "New York",
+    "address": "210 EAST 46 STREET",
+    "cuisine": [
+      "Steakhouse"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Sparks%20Steak%20House%20Entrance%20%28Manhattan%2C%20New%20York%29.jpg?width=1200",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Piffloman at English Wikipedia / CC BY-SA 3.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q7573714",
+      "camis": "40369958",
+      "dohmh_dba": "SPARKS STEAKHOUSE",
+      "zip": "10017",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-04-14"
+    }
+  },
+  {
+    "name": "Ta\u00efm",
+    "neighborhood": "Greenwich Village",
+    "city": "New York",
+    "address": "45 SPRING STREET",
+    "cuisine": [
+      "Mediterranean"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Taim%20DuPont%20Circle%20%28cropped%29.jpg?width=1200",
+    "website": "http://www.taimfalafel.com",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Dclemens1971 / CC BY 4.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q7690498",
+      "camis": "41690737",
+      "dohmh_dba": "TAIM",
+      "zip": "10012",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-02-09"
+    }
+  },
+  {
+    "name": "Odessa Restaurant",
+    "neighborhood": "East Village",
+    "city": "New York",
+    "address": "111 AVENUE A",
+    "cuisine": [
+      "Ukrainian",
+      "Latin American"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Odessa%20Restaurant%20%2852162325189%29.jpg?width=1200",
+    "website": "#",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Eden, Janine and Jim from New York City / CC BY 2.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q113757145",
+      "camis": "40983698",
+      "dohmh_dba": "YUCA BAR & RESTAURANT",
+      "zip": "10009",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2025-12-18"
+    }
+  },
+  {
+    "name": "Sarge's Deli",
+    "neighborhood": "Murray Hill",
+    "city": "New York",
+    "address": "548 3 AVENUE",
+    "cuisine": [
+      "Seafood"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Sarge%27s%20Deli%20NYC.jpg?width=1200",
+    "website": "https://sargesdeli.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Transpoman / CC BY-SA 4.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q118897480",
+      "camis": "41521807",
+      "dohmh_dba": "SARGE'S",
+      "zip": "10016",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2025-10-21"
+    }
+  },
+  {
+    "name": "Liebman's Deli",
+    "neighborhood": "Bronx",
+    "city": "New York",
+    "address": "552 WEST 235 STREET",
+    "cuisine": [
+      "Kosher/Deli",
+      "Jewish/Kosher"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Liebman%27s%20Deli%20Counter%201.jpg?width=1200",
+    "website": "https://liebmansdeli.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Andrevan / CC0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q123625535",
+      "camis": "40986189",
+      "dohmh_dba": "LIEBMAN'S DELI",
+      "zip": "10463",
+      "dohmh_boro": "Bronx",
+      "last_inspection": "2026-06-03"
+    }
+  },
+  {
+    "name": "Bridges",
+    "neighborhood": "Financial District",
+    "city": "New York",
+    "address": "9 CHATHAM SQUARE",
+    "cuisine": [
+      "New French"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Bridges%20Restaurant%20NYC.jpg?width=1200",
+    "website": "#",
+    "description": "Photo: Transpoman / CC BY-SA 4.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q137369201",
+      "camis": "50155980",
+      "dohmh_dba": "BRIDGES",
+      "zip": "10038",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-05-16"
+    }
+  },
+  {
+    "name": "Cosme",
+    "neighborhood": "Gramercy Park",
+    "city": "New York",
+    "address": "35 EAST 21 STREET",
+    "cuisine": [
+      "Mexican"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Cosme%20NYC.jpg?width=1200",
+    "website": "https://cosmenyc.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: Transpoman / CC BY-SA 4.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q138675054",
+      "camis": "50014517",
+      "dohmh_dba": "COSME",
+      "zip": "10010",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-08-19"
+    }
+  },
+  {
+    "name": "The Handpulled Noodle",
+    "neighborhood": "Harlem",
+    "city": "New York",
+    "address": "3600 BROADWAY",
+    "cuisine": [
+      "Chinese",
+      "Asian/Asian Fusion"
+    ],
+    "category": "food",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Handpulled%20Noodle%20West%20Harlem%203600%20Broadway.png?width=1200",
+    "website": "https://www.thehandpullednoodle.com/",
+    "description": "NYC DOHMH health grade A \u00b7 Photo: MaccabiahAlumnus / CC BY-SA 4.0 via Wikimedia Commons",
+    "_source": {
+      "wikidata": "Q140328905",
+      "camis": "50018481",
+      "dohmh_dba": "THE HANDPULLED NOODLE",
+      "zip": "10031",
+      "dohmh_boro": "Manhattan",
+      "last_inspection": "2026-11-19"
+    }
+  }
+]
